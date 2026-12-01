@@ -78,6 +78,7 @@ export const quotes = [
   { text: "It is not what happens to you, but how you react to it that matters.", by: "Epictetus" },
   { text: "There is good in everything, only if we look for it.", by: "Laura Ingalls Wilder" },
   { text: "Life has no meaning unless you add meaning to it.", by: "Anonymous" },
+  { text: "Are your dreams bigger than your memories? Or will you stay stuck in the past? Life is meant to be lived abundantly.", by: "Anonymous" },
   // The panel wraps every quote in “ ”, so this exchange closes and reopens them in the middle.
   { text: "Aren't you worried?” — “Will it help?", by: "Bridge of Spies" },
   { text: "No fear. No distractions. The ability to let that which does not matter truly slide.", by: "Fight Club" },
