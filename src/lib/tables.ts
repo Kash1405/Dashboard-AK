@@ -1,4 +1,4 @@
-import type { CalEvent, DailyTask, FocusLog, Goal, Note, QuickLink, Settings } from "./data";
+import type { CalEvent, DailyTask, FocusLog, Goal, Note, Person, QuickLink, Settings } from "./data";
 import { FLOWS_KEY, normalizeDoc, serializeDoc, type Flow } from "./flows";
 import { TIMELINE_HIDDEN, TIMELINE_ITEMS, TIMELINE_ORDER, orderRows, type TimelineItem } from "./timeline";
 import { EXP_KEY, EXP_SECTIONS, defaultExperience, type ExpEntry } from "./experience";
@@ -155,6 +155,14 @@ const eventsTable = listTable<CalEvent>("data", "Calendar Events", "events", [
 const linksTable = listTable<QuickLink>("data", "Links", "links", [
   ["Name", (l) => l.name, (s) => ({ name: s.trim() })],
   ["URL", (l) => l.url, (s) => ({ url: s.trim() })],
+]);
+
+const pitCrewTable = listTable<Person>("data", "Pit Crew", "pitcrew", [
+  ["Name", (p) => p.name, (s) => ({ name: s.trim() })],
+  ["Birthday", (p) => p.birthday ?? "", (s) => ({ birthday: s.trim() ? date(s) : "" })],
+  ["Known Since", (p) => p.since ?? "", (s) => ({ since: s.trim() })],
+  ["WhatsApp", (p) => p.whatsapp ?? "", (s) => ({ whatsapp: s.trim() })],
+  ["Notes", (p) => p.note ?? "", (s) => ({ note: s.trim() })],
 ]);
 
 const medsTable = listTable<MedRow>("data", "Medications", "advisor.meds", [
@@ -336,7 +344,7 @@ const timelineTable: Table = {
 };
 
 export const TABLES: Table[] = [
-  settingsTable, linksTable, tasksTable, goalsTable, goalPlanTable, timelineTable, experienceTable, eventsTable, flowsTable, medsTable, scheduleTable, mealsTable, trackerTable,
+  settingsTable, linksTable, pitCrewTable, tasksTable, goalsTable, goalPlanTable, timelineTable, experienceTable, eventsTable, flowsTable, medsTable, scheduleTable, mealsTable, trackerTable,
   focusTable, wellnessTable, medLogTable, habitLogTable, mealLogTable,
 ];
 

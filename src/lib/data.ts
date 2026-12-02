@@ -17,6 +17,8 @@ export type Goal = { id: string; text: string; tag: string; progress: number; do
 export type Note = { id: string; text: string; createdAt: string };
 export type CalEvent = { id: string; title: string; date: string; time: string };
 export type QuickLink = { id: string; name: string; url: string };
+// birthday is "YYYY-MM-DD" or ""; since is free text, e.g. "2009" or "school".
+export type Person = { id: string; name: string; birthday: string; since: string; whatsapp: string; note: string };
 export type Settings = { name: string };
 
 export type FocusTimer = { duration: number; endsAt: number | null; remaining: number };
@@ -51,6 +53,7 @@ export const useGoals = () => useStored<Goal[]>("goals", defaultGoals);
 export const useNotes = () => useStored<Note[]>("notes", defaultNotes);
 export const useEvents = () => useStored<CalEvent[]>("events", defaultEvents);
 export const useLinks = () => useStored<QuickLink[]>("links", []);
+export const usePitCrew = () => useStored<Person[]>("pitcrew", []);
 
 export const useFocusTimer = () => useStored<FocusTimer>("focus.timer", { duration: 25 * 60, endsAt: null, remaining: 25 * 60 });
 export const useFocusDraft = () => useStored<FocusDraft>("focus.draft", { task: "", description: "", linkedTaskId: "" });
