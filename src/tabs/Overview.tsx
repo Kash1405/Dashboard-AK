@@ -5,7 +5,7 @@ import { googleClientId, hasEnvClientId, useGoogleClientId } from "../lib/google
 import { authorize, createGoogleEvent, deleteGoogleEvent, disconnectGoogle, hasToken, preloadGoogle, syncGoogle, useGcalEvents, useGcalSettings, useGcalStatus } from "../lib/gcal";
 import { currentBlock } from "../lib/schedule";
 import { inFocus, isOverdue, useGoalTable, useSchedule, type GoalRow } from "../lib/vault";
-import { isClosedToday, quotes, useDailyTasks, useEvents, useGoals, useLinks, useNotes, useSettings, type QuickLink } from "../lib/data";
+import { isClosedToday, quotes, useDailyTasks, useEvents, useGoals, useLinks, useNotes, usePitCrew, useSettings, type Person, type QuickLink } from "../lib/data";
 import { RECHECK_MS, refreshNews, useNewsFeed, useNewsStatus } from "../lib/news";
 import { useStored } from "../lib/store";
 import { addDays, atTime, dateKey, pad, parseDateKey, relativeDay, submitOnEnter, timeLabel, uid, useNow } from "../lib/utils";
@@ -21,6 +21,7 @@ export default function Overview() {
         <div className="main-column">
           <NextUp now={now}/>
           <RunPlan/>
+          <PitCrewPanel/>
         </div>
         <aside className="side-column">
           <LinksPanel/>
@@ -547,6 +548,109 @@ function LinksPanel() {
             <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Display name" aria-label="New link display name"/>
             <input value={url} onChange={(event) => setUrl(event.target.value)} placeholder="Address, e.g. mail.google.com" aria-label="New link address"/>
             <button type="submit" className="secondary-button" disabled={!url.trim()}><Icon name="plus" size={14}/> Add link</button>
+          </form>
+        </>
+      )}
+    </Panel>
+  );
+}
+
+// Pit Crew: the people closest to you. Works like the Links panel, with people instead of sites.
+const emptyPerson = { name: "", birthday: "", since: "", whatsapp: "", note: "" };
+const waLink = (num: string) => {
+  const digits = num.replace(/\D/g, "");
+  return digits ? `https://wa.me/${digits}` : "";
+};
+const birthdayLabel = (iso: string) => (iso ? parseDateKey(iso).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : "");
+// Days until the next birthday (0 = today), or null when no birthday is set.
+const daysToBirthday = (iso: string) => {
+  if (!iso) return null;
+  const today = parseDateKey(dateKey());
+  const born = parseDateKey(iso);
+  let next = new Date(today.getFullYear(), born.getMonth(), born.getDate());
+  if (next < today) next = new Date(today.getFullYear() + 1, born.getMonth(), born.getDate());
+  return Math.round((next.getTime() - today.getTime()) / 86400000);
+};
+type PersonDraft = typeof emptyPerson;
+function PersonFields({ value, onChange, autoFocus }: { value: PersonDraft; onChange: (next: PersonDraft) => void; autoFocus?: boolean }) {
+  const set = (field: keyof PersonDraft) => (event: { target: { value: string } }) => onChange({ ...value, [field]: event.target.value });
+  return (
+    <>
+      <input autoFocus={autoFocus} value={value.name} onChange={set("name")} placeholder="Name" aria-label="Name"/>
+      <div className="person-fields">
+        <label><small>Birthday</small><input type="date" value={value.birthday} onChange={set("birthday")} aria-label="Birthday"/></label>
+        <label><small>Known since</small><input value={value.since} onChange={set("since")} placeholder="e.g. 2009" aria-label="Known since"/></label>
+      </div>
+      <input type="tel" value={value.whatsapp} onChange={set("whatsapp")} placeholder="WhatsApp number, with country code" aria-label="WhatsApp number"/>
+      <input value={value.note} onChange={set("note")} placeholder="Notes" aria-label="Notes"/>
+    </>
+  );
+}
+
+function PitCrewPanel() {
+  const [people, setPeople] = usePitCrew();
+  const [draft, setDraft] = useState<PersonDraft>(emptyPerson);
+  const [editing, setEditing] = useState<Person | null>(null);
+  const [managing, setManaging] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const openPerson = people.find((person) => person.id === openId);
+
+  const clean = (p: PersonDraft) => ({ name: p.name.trim(), birthday: p.birthday, since: p.since.trim(), whatsapp: p.whatsapp.trim(), note: p.note.trim() });
+  const addPerson = () => {
+    if (!draft.name.trim()) return;
+    setPeople([...people, { id: uid(), ...clean(draft) }]);
+    setDraft(emptyPerson);
+  };
+  const savePerson = () => {
+    if (editing?.name.trim()) setPeople(people.map((person) => (person.id === editing.id ? { id: person.id, ...clean(editing) } : person)));
+    setEditing(null);
+  };
+
+  return (
+    <Panel className="links-panel pitcrew-panel">
+      <PanelTitle eyebrow="IN MY CORNER" title="Pit Crew" action={<button className="text-button strong" onClick={() => { setManaging(!managing); setEditing(null); }}>{managing ? "Done" : "Edit"}</button>}/>
+      {!managing && (
+        <div className="link-chips">
+          {people.map((person) => {
+            const days = daysToBirthday(person.birthday ?? "");
+            return (
+              <button key={person.id} type="button" className={`link-chip person-chip ${openId === person.id ? "active" : ""}`} aria-expanded={openId === person.id} onClick={() => setOpenId(openId === person.id ? null : person.id)}>
+                <i aria-hidden="true">{(person.name.trim()[0] ?? "•").toUpperCase()}</i>
+                <span>{person.name}</span>
+                {days !== null && days <= 7 && <b className="birthday-soon">{days === 0 ? "Birthday today" : `Birthday in ${days}d`}</b>}
+              </button>
+            );
+          })}
+          {people.length === 0 && <p className="empty">No one here yet. Press <b>Edit</b> to add the people in your corner.</p>}
+        </div>
+      )}
+      {!managing && openPerson && (
+        <dl className="person-card">
+          <div><dt>Birthday</dt><dd>{openPerson.birthday ? birthdayLabel(openPerson.birthday) : "—"}</dd></div>
+          <div><dt>Known since</dt><dd>{openPerson.since || "—"}</dd></div>
+          <div><dt>WhatsApp</dt><dd>{openPerson.whatsapp ? <a href={waLink(openPerson.whatsapp)} target="_blank" rel="noreferrer">{openPerson.whatsapp}</a> : "—"}</dd></div>
+          <div className="wide"><dt>Notes</dt><dd>{openPerson.note || "—"}</dd></div>
+        </dl>
+      )}
+      {managing && (
+        <>
+          <div className="link-list">
+            {people.map((person) => editing?.id === person.id ? (
+              <form className="link-edit" key={person.id} onSubmit={(event) => { event.preventDefault(); savePerson(); }} onKeyDown={(event) => { if (event.key === "Escape") setEditing(null); }}>
+                <PersonFields autoFocus value={editing} onChange={(next) => setEditing({ ...editing, ...next })}/>
+                <span><button type="submit" className="text-button strong">Save</button><button type="button" className="text-button" onClick={() => setEditing(null)}>Cancel</button></span>
+              </form>
+            ) : (
+              <div className="link-row" key={person.id}>
+                <div><strong>{person.name}</strong></div>
+                <button className="icon-mini" onClick={() => setEditing({ ...emptyPerson, ...person })} aria-label={`Edit ${person.name}`}><Icon name="edit" size={13}/></button>
+                <button className="icon-mini" onClick={() => setPeople(people.filter((item) => item.id !== person.id))} aria-label={`Remove ${person.name}`}><Icon name="trash" size={13}/></button>
+              </div>
+            ))}
+          </div>
+          <form className="link-add" onKeyDown={submitOnEnter} onSubmit={(event) => { event.preventDefault(); addPerson(); }}>
+            <PersonFields value={draft} onChange={setDraft}/>
+            <button type="submit" className="secondary-button" disabled={!draft.name.trim()}><Icon name="plus" size={14}/> Add person</button>
           </form>
         </>
       )}
