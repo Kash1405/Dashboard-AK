@@ -18,7 +18,7 @@ export type Note = { id: string; text: string; createdAt: string };
 export type CalEvent = { id: string; title: string; date: string; time: string };
 export type QuickLink = { id: string; name: string; url: string };
 // birthday is "YYYY-MM-DD" or ""; since is free text, e.g. "2009" or "school".
-export type Person = { id: string; name: string; birthday: string; since: string; whatsapp: string; note: string };
+export type Person = { id: string; name: string; birthday: string; since: string; livesIn: string; whatsapp: string; note: string };
 export type Settings = { name: string };
 
 export type FocusTimer = { duration: number; endsAt: number | null; remaining: number };

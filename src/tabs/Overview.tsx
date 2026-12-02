@@ -556,7 +556,7 @@ function LinksPanel() {
 }
 
 // Pit Crew: the people closest to you. Works like the Links panel, with people instead of sites.
-const emptyPerson = { name: "", birthday: "", since: "", whatsapp: "", note: "" };
+const emptyPerson = { name: "", birthday: "", since: "", livesIn: "", whatsapp: "", note: "" };
 const waLink = (num: string) => {
   const digits = num.replace(/\D/g, "");
   return digits ? `https://wa.me/${digits}` : "";
@@ -580,8 +580,9 @@ function PersonFields({ value, onChange, autoFocus }: { value: PersonDraft; onCh
       <div className="person-fields">
         <label><small>Birthday</small><input type="date" value={value.birthday} onChange={set("birthday")} aria-label="Birthday"/></label>
         <label><small>Known since</small><input value={value.since} onChange={set("since")} placeholder="e.g. 2009" aria-label="Known since"/></label>
+        <label><small>Lives in</small><input value={value.livesIn} onChange={set("livesIn")} placeholder="e.g. Bengaluru" aria-label="Lives in"/></label>
+        <label><small>WhatsApp</small><input type="tel" value={value.whatsapp} onChange={set("whatsapp")} placeholder="With country code" aria-label="WhatsApp number"/></label>
       </div>
-      <input type="tel" value={value.whatsapp} onChange={set("whatsapp")} placeholder="WhatsApp number, with country code" aria-label="WhatsApp number"/>
       <input value={value.note} onChange={set("note")} placeholder="Notes" aria-label="Notes"/>
     </>
   );
@@ -595,7 +596,7 @@ function PitCrewPanel() {
   const [openId, setOpenId] = useState<string | null>(null);
   const openPerson = people.find((person) => person.id === openId);
 
-  const clean = (p: PersonDraft) => ({ name: p.name.trim(), birthday: p.birthday, since: p.since.trim(), whatsapp: p.whatsapp.trim(), note: p.note.trim() });
+  const clean = (p: PersonDraft) => ({ name: p.name.trim(), birthday: p.birthday, since: p.since.trim(), livesIn: p.livesIn.trim(), whatsapp: p.whatsapp.trim(), note: p.note.trim() });
   const addPerson = () => {
     if (!draft.name.trim()) return;
     setPeople([...people, { id: uid(), ...clean(draft) }]);
@@ -628,6 +629,7 @@ function PitCrewPanel() {
         <dl className="person-card">
           <div><dt>Birthday</dt><dd>{openPerson.birthday ? birthdayLabel(openPerson.birthday) : "—"}</dd></div>
           <div><dt>Known since</dt><dd>{openPerson.since || "—"}</dd></div>
+          <div><dt>Lives in</dt><dd>{openPerson.livesIn || "—"}</dd></div>
           <div><dt>WhatsApp</dt><dd>{openPerson.whatsapp ? <a href={waLink(openPerson.whatsapp)} target="_blank" rel="noreferrer">{openPerson.whatsapp}</a> : "—"}</dd></div>
           <div className="wide"><dt>Notes</dt><dd>{openPerson.note || "—"}</dd></div>
         </dl>

@@ -163,6 +163,8 @@ const pitCrewTable = listTable<Person>("data", "Pit Crew", "pitcrew", [
   ["Known Since", (p) => p.since ?? "", (s) => ({ since: s.trim() })],
   ["WhatsApp", (p) => p.whatsapp ?? "", (s) => ({ whatsapp: s.trim() })],
   ["Notes", (p) => p.note ?? "", (s) => ({ note: s.trim() })],
+  // Added after the first release, so it goes last to keep existing sheet columns in place.
+  ["Lives In", (p) => p.livesIn ?? "", (s) => ({ livesIn: s.trim() })],
 ]);
 
 const medsTable = listTable<MedRow>("data", "Medications", "advisor.meds", [
