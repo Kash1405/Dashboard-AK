@@ -11,7 +11,7 @@ import { isOverdue, useGoalTable, useSchedule } from "./lib/vault";
 import { dateKey, formatDuration, pad, playChime, useNow } from "./lib/utils";
 import Advisor from "./tabs/Advisor";
 import Experience from "./tabs/Experience";
-import Flows from "./tabs/Flows";
+import Planner from "./tabs/Planner";
 import Focus from "./tabs/Focus";
 import Goals from "./tabs/Goals";
 import Overview from "./tabs/Overview";
@@ -21,7 +21,7 @@ const tabs: { tab: Tab; icon: string }[] = [
   { tab: "Focus", icon: "focus" },
   { tab: "Goals", icon: "flag" },
   { tab: "Experience", icon: "briefcase" },
-  { tab: "Flows", icon: "flow" },
+  { tab: "Planner", icon: "flow" },
   { tab: "Advisor", icon: "heart" },
 ];
 
@@ -134,7 +134,8 @@ export default function App() {
   const [stored, setActive] = useStored<Tab>("ui.tab", "Overview");
   const [authUntil, setAuthUntil] = useStored<number>("auth.until", 0);
   const [session, setSession] = useStored<boolean>("~auth.session", false);
-  const active: Tab = tabs.some((t) => t.tab === stored) ? stored : "Overview";
+  const saved = (stored as string) === "Flows" ? "Planner" : stored; // tab was renamed
+  const active: Tab = tabs.some((t) => t.tab === saved) ? saved : "Overview";
   const unlocked = session || authUntil > Date.now();
   useBackgroundJobs();
   useDriveSync(unlocked);
@@ -165,7 +166,7 @@ export default function App() {
       {active === "Focus" && <Focus/>}
       {active === "Goals" && <Goals/>}
       {active === "Experience" && <Experience/>}
-      {active === "Flows" && <Flows/>}
+      {active === "Planner" && <Planner/>}
       {active === "Advisor" && <Advisor/>}
       <footer><span>KASH COMMAND · PRIVATE DASHBOARD</span><span>{driveOn ? "Source of truth: Google Drive › Personal Dashboard" : "Saved in this browser · connect Google Drive to sync"} <i/></span></footer>
     </div>

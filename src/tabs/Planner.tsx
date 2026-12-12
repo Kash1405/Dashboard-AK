@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import Checklists from "../components/Checklists";
 import { Icon } from "../components/ui";
 import {
   COLORS, COLOR_KEYS, KINDS, TEMPLATES, anchor, boundsOf, contains, edgeGeometry, intersects, kindInfo, newFlow, normalizeDoc, routePath, serializeDoc, sideToward,
@@ -9,7 +10,7 @@ import { uid } from "../lib/utils";
 
 // ---------- Page ----------
 
-export default function Flows() {
+export default function Planner() {
   const [flows, setFlows] = useFlows();
   const [activeId, setActiveId] = useActiveFlowId();
   const [filter, setFilter] = useState<"active" | "archived">("active");
@@ -56,7 +57,7 @@ export default function Flows() {
   return (
     <main className="page flows-page">
       <div className="welcome">
-        <div><p className="eyebrow red">RACE STRATEGY BOARD</p><h1>Flows.</h1><p>Sketch processes, decisions and systems on an open canvas. Everything saves as you go.</p></div>
+        <div><p className="eyebrow red">RACE STRATEGY BOARD</p><h1>Planner.</h1><p>Sketch flows on an open canvas and break plans into checklists. Everything saves as you go.</p></div>
       </div>
       <div className="flows-layout">
         <Library
@@ -74,6 +75,7 @@ export default function Flows() {
           <EmptyState onCreate={create}/>
         )}
       </div>
+      <Checklists/>
     </main>
   );
 }
