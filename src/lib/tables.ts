@@ -1,5 +1,6 @@
 import type { CalEvent, DailyTask, FocusLog, Goal, Note, Person, QuickLink, Settings } from "./data";
 import { FLOWS_KEY, normalizeDoc, serializeDoc, type Flow } from "./flows";
+import { CHECKLISTS_KEY, flatten, unflatten, type Checklist } from "./checklists";
 import { TIMELINE_HIDDEN, TIMELINE_ITEMS, TIMELINE_ORDER, orderRows, type TimelineItem } from "./timeline";
 import { EXP_KEY, EXP_SECTIONS, defaultExperience, type ExpEntry } from "./experience";
 import { hasStored, peekStored, setStored } from "./store";
@@ -320,6 +321,28 @@ const flowsTable: Table = {
   },
 };
 
+// Planner checklists: one row per item in on-screen order. "Parent ID" nests an item under another;
+// "Level" is only there to make the sheet easier to read.
+const checklistsTable: Table = {
+  file: "data",
+  sheet: "Checklists",
+  headers: ["List ID", "List", "Item ID", "Parent ID", "Item", "Done", "Level"],
+  keys: [CHECKLISTS_KEY],
+  rows: () => flatten(get<Checklist[]>(CHECKLISTS_KEY, [])).map((r) => [r.listId, r.listName, r.itemId, r.parentId, r.text, r.done, r.level]),
+  apply: (rows) => {
+    const list = rows.filter((r) => r[0]?.trim() || r[1]?.trim());
+    if (!list.length) return; // an empty or brand-new tab never wipes this device's checklists
+    const byName = new Map<string, string>();
+    const flat = list.map((r) => {
+      const name = (r[1] ?? "").trim();
+      const listId = r[0]?.trim() || byName.get(name) || uid();
+      byName.set(name, listId);
+      return { listId, listName: name, itemId: (r[2] ?? "").trim(), parentId: (r[3] ?? "").trim(), text: r[4] ?? "", done: yes(r[5] ?? ""), level: 0 };
+    });
+    setStored<Checklist[]>(CHECKLISTS_KEY, unflatten(flat, get<Checklist[]>(CHECKLISTS_KEY, [])));
+  },
+};
+
 // Timeline rows in their on-screen order. "Goal" rows mirror the Goal Plan tab (edit those there);
 // "Item" rows exist only on the timeline. Reorder rows here to reorder the timeline.
 const timelineTable: Table = {
@@ -346,7 +369,7 @@ const timelineTable: Table = {
 };
 
 export const TABLES: Table[] = [
-  settingsTable, linksTable, pitCrewTable, tasksTable, goalsTable, goalPlanTable, timelineTable, experienceTable, eventsTable, flowsTable, medsTable, scheduleTable, mealsTable, trackerTable,
+  settingsTable, linksTable, pitCrewTable, tasksTable, goalsTable, goalPlanTable, timelineTable, experienceTable, eventsTable, flowsTable, checklistsTable, medsTable, scheduleTable, mealsTable, trackerTable,
   focusTable, wellnessTable, medLogTable, habitLogTable, mealLogTable,
 ];
 

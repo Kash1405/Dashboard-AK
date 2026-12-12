@@ -200,7 +200,7 @@ const readme = () => `<html><body><h1>Personal Dashboard</h1>
 <p>This folder is the source of truth for your KASH dashboard. The dashboard reads from it and writes back to it.</p>
 <h2>What is here</h2>
 <ul>
-<li><b>Dashboard Data</b> (Sheet): your inputs. One tab each for settings, links, daily tasks, goals, goal plan, calendar events, flows, medications, daily schedule, meal plan and habit tracker.</li>
+<li><b>Dashboard Data</b> (Sheet): your inputs. One tab each for settings, links, daily tasks, goals, goal plan, calendar events, flows, checklists, medications, daily schedule, meal plan and habit tracker.</li>
 <li><b>Dashboard Logs</b> (Sheet): your history. Focus sessions, wellness check-ins, medication, habit and meal logs.</li>
 <li><b>Notes</b> (Doc): your notes. Each starts with a line like “— 2026-10-18 09:30 —”.</li>
 </ul>
