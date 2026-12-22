@@ -115,7 +115,7 @@ const goalsTable = listTable<Goal>("data", "Goals", "goals", [
   ["Done", (g) => g.done, (s) => ({ done: yes(s) })],
 ]);
 
-const statuses: GoalStatus[] = ["Not Started", "In Progress", "Done", "On Hold", "Overdue"];
+const statuses: GoalStatus[] = ["Not Started", "In Progress", "Done", "On Hold", "Section", "Overdue"];
 const goalPlanTable = listTable<GoalRow>("data", "Goal Plan", "goals.table", [
   ["Type", (g) => g.type, (s) => ({ type: s })],
   ["Skill", (g) => g.skill, (s) => ({ skill: s })],

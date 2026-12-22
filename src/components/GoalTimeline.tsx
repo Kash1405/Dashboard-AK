@@ -7,7 +7,7 @@ import { useGoalTable, type GoalStatus } from "../lib/vault";
 
 const DAY = 18; // px per day; a week column is 126px
 const WEEK = DAY * 7;
-const statuses: GoalStatus[] = ["Not Started", "In Progress", "Done", "On Hold", "Overdue"];
+const statuses: GoalStatus[] = ["Not Started", "In Progress", "Done", "On Hold", "Section", "Overdue"];
 const statusClass = (status: string) => status.toLowerCase().replace(/\s+/g, "-");
 const shortDate = (key: string) => (key ? parseDateKey(key).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : "");
 
