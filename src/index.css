@@ -509,7 +509,7 @@ input[type="range"] { width: 100%; accent-color: var(--red); height: 4px; margin
 .checkbox.checked { background: var(--green); border-color: var(--green); }
 
 /* ---------- Goals tab ---------- */
-.goal-stats { display: grid; grid-template-columns: 1.4fr repeat(5, 1fr); gap: 12px; margin-bottom: 18px; }
+.goal-stats { display: grid; grid-template-columns: 1.4fr repeat(6, 1fr); gap: 12px; margin-bottom: 18px; }
 .goal-stats > div, .goal-stat { background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: 16px 18px; text-align: left; }
 .goal-stats span { display: block; color: #6d6f75; font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 6px; }
 .goal-stats strong { font: 600 32px/1 'Play'; }
@@ -526,6 +526,7 @@ input[type="range"] { width: 100%; accent-color: var(--red); height: 4px; margin
 .tone-in-progress { color: var(--amber); }
 .tone-done { color: var(--green); }
 .tone-on-hold { color: #5b8def; }
+.tone-section { color: #a970ff; }
 .tone-overdue { color: var(--red); }
 .search-input { height: 34px; width: 200px; border: 1px solid #2c2e33; background: var(--field); color: #d6d7d9; padding: 0 11px; font-size: 14px; }
 .filter-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 14px; }
@@ -536,6 +537,7 @@ input[type="range"] { width: 100%; accent-color: var(--red); height: 4px; margin
 .status-pill.in-progress { background: rgba(245,165,36,.12); color: var(--amber); }
 .status-pill.done { background: rgba(69,211,159,.12); color: var(--green); }
 .status-pill.on-hold { background: rgba(91,141,239,.12); color: #5b8def; }
+.status-pill.section { background: rgba(169,112,255,.14); color: #a970ff; }
 .status-pill.overdue { background: rgba(242,56,43,.14); color: var(--red); }
 
 /* ---------- Advisor extras ---------- */
@@ -1168,6 +1170,7 @@ input[type="range"] { width: 100%; accent-color: var(--red); height: 4px; margin
 .tl-bar.in-progress { background: rgba(245,165,36,.28); border-color: var(--amber); }
 .tl-bar.done { background: rgba(69,211,159,.22); border-color: var(--green); }
 .tl-bar.on-hold { background: rgba(91,141,239,.25); border-color: #5b8def; }
+.tl-bar.section { background: rgba(169,112,255,.25); border-color: #a970ff; }
 .tl-bar.overdue { background: rgba(242,56,43,.28); border-color: var(--red); }
 .tl-bar.mine { background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.06) 0 6px, transparent 6px 12px); }
 .tl-bar-text { flex: 1; min-width: 0; padding: 0 10px; font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }

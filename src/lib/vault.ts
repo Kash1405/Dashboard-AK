@@ -1,7 +1,7 @@
 import { hasStored, setStored, useStored } from "./store";
 import { VAULT } from "./vault.data";
 
-export type GoalStatus = "Not Started" | "In Progress" | "Done" | "On Hold" | "Overdue";
+export type GoalStatus = "Not Started" | "In Progress" | "Done" | "On Hold" | "Section" | "Overdue";
 export type GoalRow = { id: string; type: string; skill: string; description: string; comments: string; status: GoalStatus; start?: string; end?: string };
 export type ScheduleRow = { id: string; start: string; end: string; activity: string; description: string };
 export type MealRow = { id: string; meal: string; details: string };

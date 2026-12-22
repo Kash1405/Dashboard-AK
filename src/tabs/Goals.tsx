@@ -6,7 +6,7 @@ import { Panel, PanelTitle } from "../components/ui";
 import { dateKey, parseDateKey, uid } from "../lib/utils";
 import { useGoalTable, type GoalRow, type GoalStatus } from "../lib/vault";
 
-const statuses: GoalStatus[] = ["Not Started", "In Progress", "Done", "On Hold", "Overdue"];
+const statuses: GoalStatus[] = ["Not Started", "In Progress", "Done", "On Hold", "Section", "Overdue"];
 const statusClass = (status: string) => status.toLowerCase().replace(/\s+/g, "-");
 const shortDate = (key?: string) => (key ? parseDateKey(key).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "—");
 
