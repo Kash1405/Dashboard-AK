@@ -3,6 +3,7 @@ import { FLOWS_KEY, normalizeDoc, serializeDoc, type Flow } from "./flows";
 import { CHECKLISTS_KEY, flatten, unflatten, type Checklist } from "./checklists";
 import { TIMELINE_HIDDEN, TIMELINE_ITEMS, TIMELINE_ORDER, orderRows, type TimelineItem } from "./timeline";
 import { EXP_KEY, EXP_SECTIONS, defaultExperience, type ExpEntry } from "./experience";
+import { LOGIC_LOG, mergeLogs, type LogicAnswer } from "./logicGame";
 import { hasStored, peekStored, setStored } from "./store";
 import { pad, uid } from "./utils";
 import type { GoalRow, GoalStatus, MealRow, MedRow, ScheduleRow, TrackerCategory, TrackerLog } from "./vault";
@@ -281,6 +282,26 @@ const habitLogTable = datedTable("Habit Log", "advisor.trackerLog", ["Date", "It
   (r) => ({ done: yes(r[0] ?? ""), note: r[1] ?? "" }));
 const mealLogTable = datedTable("Meal Log", "advisor.mealLog", ["Date", "Meal ID", "Meal", "Eaten"], mealName, (v) => [Boolean(v)], (r) => yes(r[0] ?? "TRUE") || !r[0]);
 
+// Merges by ID rather than replacing, so answers given on two devices are all kept.
+const answerResults: LogicAnswer["result"][] = ["got", "nearly", "missed", "earlier", "reset"];
+const logicTable: Table = {
+  file: "logs",
+  sheet: "Logic Answers",
+  headers: ["Answered At", "LeetCode", "Problem", "Result", "Points", "ID"],
+  keys: [LOGIC_LOG],
+  rows: () => byDateDesc(get<LogicAnswer[]>(LOGIC_LOG, []).map((a) => [a.at, a.lc, a.name, a.result, a.points, a.id])),
+  apply: (rows) => {
+    const remote = rows
+      .filter((r) => r[0]?.trim())
+      .map((r) => ({
+        at: dateTime(r[0]), lc: Math.round(n(r[1] ?? "")), name: r[2] ?? "",
+        result: answerResults.find((x) => x === (r[3] ?? "").trim().toLowerCase()) ?? "missed",
+        points: n(r[4] ?? ""), id: r[5]?.trim() || uid(),
+      }));
+    setStored<LogicAnswer[]>(LOGIC_LOG, (local) => mergeLogs(remote, local), []);
+  },
+};
+
 // Each flow is one row; its shapes and connectors are JSON spread over a few "Data" cells
 // (Sheets caps a cell at 50,000 characters). Edit flows in the dashboard, not in Sheets.
 const FLOW_CHUNK = 45000;
@@ -370,7 +391,7 @@ const timelineTable: Table = {
 
 export const TABLES: Table[] = [
   settingsTable, linksTable, pitCrewTable, tasksTable, goalsTable, goalPlanTable, timelineTable, experienceTable, eventsTable, flowsTable, checklistsTable, medsTable, scheduleTable, mealsTable, trackerTable,
-  focusTable, wellnessTable, medLogTable, habitLogTable, mealLogTable,
+  focusTable, wellnessTable, medLogTable, habitLogTable, mealLogTable, logicTable,
 ];
 
 // ---------- Notes doc ----------
