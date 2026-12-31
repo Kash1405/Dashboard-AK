@@ -65,7 +65,7 @@ export const basics: LogicCard[] = [
   {
     lc: 41, name: "First Missing Positive", topic: "Arrays", level: "Hard",
     title: "The hotel with numbered keys",
-    story: "A hotel has n rooms, numbered from 1. Guests arrive holding slips of paper, some with silly numbers like -7 or 900. You need the lowest room number nobody is holding, and you have no notepad.",
+    story: "A hotel has n rooms, numbered from 1. Then n guests arrive holding slips of paper, some with silly numbers like -7 or 900. You need the lowest number from 1 upwards that nobody is holding, and you have no notepad.",
     ask: "How can the rooms themselves keep the record?",
     tiles: "3 4 -1 1", tail: "Lowest missing: 2",
     hint: "With n guests, the answer can never be bigger than n + 1.",
@@ -86,8 +86,8 @@ export const basics: LogicCard[] = [
   },
   {
     lc: 31, name: "Next Permutation", topic: "Arrays", level: "Medium",
-    title: "The next page of the odometer",
-    story: "A book lists every ordering of some digits, from smallest to largest. You are shown one page and must write the next, changing as little on the right-hand side as possible.",
+    title: "The next page in the book",
+    story: "A book lists every ordering of some digits, from the smallest number to the largest. You are shown one page and must write the next, so you leave as many digits on the left untouched as you can.",
     ask: "Where is the first digit from the right that still has room to grow?",
     tiles: "1 3 5 4 2", tail: "Next: 1 4 2 3 5",
     hint: "A tail that only goes down is already at its maximum.",
@@ -367,7 +367,7 @@ def canConstruct(self, ransomNote, magazine):
   {
     lc: 560, name: "Subarray Sum Equals K", topic: "Hash maps", level: "Medium",
     title: "The hiker's altimeter",
-    story: "A hiker writes down their height after every stage, up or down. They want to know how many stretches of the hike climbed exactly k metres in total.",
+    story: "A hiker notes how many metres they climbed on each stage, with a minus for going down. They want to know how many unbroken stretches of the hike climbed exactly k metres in total.",
     ask: "Standing at today's height, which earlier heights are you looking for?",
     tiles: "1 2 3", tail: "k = 3: two stretches",
     hint: "The climb of a stretch is the height at its end minus the height at its start.",
@@ -657,7 +657,7 @@ class RandomizedSet:
   {
     lc: 287, name: "Find the Duplicate Number", topic: "Two pointers", level: "Medium",
     title: "The treasure hunt with a copied clue",
-    story: "Each numbered box holds a note with the number of the next box to open. Two boxes hold the same note. You can't mark the boxes or write anything down.",
+    story: "Each numbered box holds a note with the number of the next box to open. You start at box 0, which no note mentions. One number is written on more than one note. You can't mark the boxes or write anything down.",
     ask: "What shape does your path make, and where is the copied number in it?",
     tiles: "1 3 4 2 2", tail: "Copied: 2",
     hint: "If two boxes both send you to the same place, the path must loop back into it.",
