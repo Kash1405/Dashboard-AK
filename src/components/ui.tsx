@@ -28,6 +28,8 @@ const icons: Record<string, ReactNode> = {
   eraser: <><path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l10-10a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L13 19"/><path d="M22 21H7"/><path d="m5 11 9 9"/></>,
   bulb: <><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2Z"/></>,
   flow: <><rect x="3" y="3" width="7" height="6" rx="1"/><rect x="14" y="15" width="7" height="6" rx="1"/><path d="M6.5 9v3.5a2 2 0 0 0 2 2H14"/><path d="m12 12.5 2 2-2 2"/></>,
+  menu: <path d="M4 7h16M4 12h16M4 17h16"/>,
+  shuffle: <><path d="M3 6h4l10 12h4M3 18h4l3-3.6M14 9.6 17 6h4"/><path d="m18 3 3 3-3 3M18 15l3 3-3 3"/></>,
   grip: <><circle cx="9" cy="6" r=".6"/><circle cx="15" cy="6" r=".6"/><circle cx="9" cy="12" r=".6"/><circle cx="15" cy="12" r=".6"/><circle cx="9" cy="18" r=".6"/><circle cx="15" cy="18" r=".6"/></>,
   up: <path d="m6 15 6-6 6 6"/>,
   down: <path d="m6 9 6 6 6-6"/>,

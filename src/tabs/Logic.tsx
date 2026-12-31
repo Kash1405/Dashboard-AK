@@ -1,0 +1,204 @@
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { Icon, Panel } from "../components/ui";
+import { CARDS, TOPICS, leetcodeUrl, pythonOf, type LogicCard, type Topic } from "../lib/logic";
+import { currentStreak, deal, score, useLogicDeck, useLogicStats, worth, type Deck, type Result } from "../lib/logicGame";
+
+const levels: Deck["level"][] = ["All", "Easy", "Medium", "Hard"];
+const byNumber = new Map(CARDS.map((card) => [card.lc, card]));
+const PYTHON = /(#.*$)|("[^"\n]*")|\b(class|def|return|for|in|if|elif|else|while|not|and|or|is|from|import|as|lambda|nonlocal|break|continue|None|True|False|self)\b|\b(\d+)\b/gm;
+
+function Python({ code }: { code: string }) {
+  const out: ReactNode[] = [];
+  let end = 0;
+  for (const match of code.matchAll(PYTHON)) {
+    out.push(code.slice(end, match.index));
+    const kind = match[1] ? "comment" : match[2] ? "string" : match[3] ? "keyword" : "number";
+    out.push(<span key={match.index} className={`py-${kind}`}>{match[0]}</span>);
+    end = match.index + match[0].length;
+  }
+  out.push(code.slice(end));
+  return <pre tabIndex={0}><code>{out}</code></pre>;
+}
+
+function CopyButton({ text }: { text: string }) {
+  const [label, setLabel] = useState("Copy");
+  const copy = () => navigator.clipboard.writeText(text).then(() => setLabel("Copied"), () => setLabel("Couldn't copy"));
+  return <button className="text-button" onClick={copy}>{label}</button>;
+}
+
+type CardProps = {
+  card: LogicCard;
+  showTopic: boolean;
+  hinted: boolean;
+  onHint: () => void;
+  onResult: (result: Result) => void;
+};
+
+function FlashCard({ card, showTopic, hinted, onHint, onResult }: CardProps) {
+  const [flipped, setFlipped] = useState(false);
+  const [height, setHeight] = useState<number>();
+  const front = useRef<HTMLElement>(null);
+  const back = useRef<HTMLElement>(null);
+  const code = pythonOf(card);
+  const value = worth(card, hinted);
+
+  // The faces overlap, so the card takes the height of whichever one is showing.
+  useLayoutEffect(() => {
+    const face = (flipped ? back : front).current!;
+    const fit = () => setHeight(face.offsetHeight);
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(face);
+    return () => observer.disconnect();
+  }, [flipped]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.repeat || document.querySelector("dialog[open]")) return;
+      const target = event.target as HTMLElement;
+      if (target.closest("input, textarea, select")) return;
+      if (event.key === " " && !target.closest("button, a")) {
+        event.preventDefault();
+        setFlipped(!flipped);
+      } else if (event.key.toLowerCase() === "h" && !flipped && !hinted) onHint();
+      else if (flipped && ["1", "2", "3"].includes(event.key)) onResult((["missed", "nearly", "got"] as const)[Number(event.key) - 1]);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  const onClick = (event: MouseEvent) => {
+    if ((event.target as HTMLElement).closest("button, a, pre") || String(window.getSelection())) return;
+    setFlipped(!flipped);
+  };
+
+  return (
+    <div className={`logic-card ${flipped ? "flipped" : ""}`} style={{ height }} onClick={onClick}>
+      <section className="logic-face logic-front" ref={front} inert={flipped} aria-label="Riddle">
+        <div className="logic-meta">
+          <span><b className={`logic-${card.level.toLowerCase()}`}>{card.level}</b> · {showTopic || hinted ? card.topic : "Topic hidden"}</span>
+          <span>Worth {value} points</span>
+        </div>
+        <div className="logic-riddle">
+          <h2>{card.title}</h2>
+          <p>{card.story}</p>
+          <p className="logic-ask">{card.ask}</p>
+          <div className="logic-tiles">
+            {card.tiles.split(" ").map((tile, i) => (tile === "|" ? <i key={i} className="gap"/> : <i key={i}>{tile}</i>))}
+            <span>{card.tail}</span>
+          </div>
+        </div>
+        {hinted && <p className="logic-hint">{card.hint}</p>}
+        <div className="logic-actions">
+          <button className="secondary-button" onClick={onHint} disabled={hinted}><Icon name="bulb" size={16}/>{hinted ? "Hint used" : "Hint, half points"}</button>
+          <button className="secondary-button logic-skip" onClick={() => onResult("skipped")}>Skip</button>
+          <button className="primary-button" onClick={() => setFlipped(true)}><Icon name="refresh" size={15}/>Flip card</button>
+        </div>
+      </section>
+
+      <section className="logic-face logic-back" ref={back} inert={!flipped} aria-label="Answer">
+        <div className="logic-back-title">
+          <div>
+            <h2><b>LC {card.lc}</b> {card.name}</h2>
+            <p>{card.desc}</p>
+          </div>
+          <a href={leetcodeUrl(card)} target="_blank" rel="noreferrer">Open on LeetCode</a>
+        </div>
+        <div className="logic-answer">
+          <div>
+            <h3>The logic</h3>
+            <p className="logic-key">{card.key}</p>
+            <ol>{card.steps.map((step) => <li key={step}>{step}</li>)}</ol>
+          </div>
+          <div>
+            <div className="logic-code-head"><h3>Best solution, Python 3</h3><CopyButton text={code}/></div>
+            <Python code={code}/>
+            <div className="logic-cost"><div><span>Time</span><b>{card.time}</b></div><div><span>Space</span><b>{card.space}</b></div></div>
+          </div>
+        </div>
+        <div className="logic-rate">
+          <p>Did you find the idea?</p>
+          <button className="secondary-button" onClick={() => onResult("missed")}>Missed it</button>
+          <button className="secondary-button" onClick={() => onResult("nearly")}>Nearly +{value / 2}</button>
+          <button className="primary-button" onClick={() => onResult("got")}>Got it +{value}</button>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+export default function Logic() {
+  const [stats, setStats] = useLogicStats();
+  const [stored, setDeck] = useLogicDeck();
+  const [first] = useState(() => deal(CARDS, [], "All", stats.solved));
+  const deck = stored ?? first;
+  const card = byNumber.get(deck.order[deck.at]);
+  const tries = deck.results.filter((r) => r !== "skipped").length;
+  const got = deck.results.filter((r) => r === "got").length;
+
+  const redeal = (picked: Topic[], level: Deck["level"]) => setDeck(deal(CARDS, picked, level, stats.solved));
+  const toggle = (topic: Topic) => redeal(deck.picked.includes(topic) ? deck.picked.filter((t) => t !== topic) : [...deck.picked, topic], deck.level);
+  const answer = (result: Result) => {
+    if (!card) return;
+    setStats(score(stats, card, result, deck.hinted));
+    setDeck({ ...deck, order: result === "missed" ? [...deck.order, card.lc] : deck.order, results: [...deck.results, result], at: deck.at + 1, hinted: false });
+  };
+
+  return (
+    <main className="page logic-page">
+      <div className="welcome">
+        <div><p className="eyebrow red">LOGIC TRAINING</p><h1>Logic.</h1><p>Find the idea first. The code comes after.</p></div>
+        <div className="logic-score">
+          <div><span>Points</span><b>{stats.points}</b></div>
+          <div><span>In a row</span><b>{stats.run}</b></div>
+          <div><span>Day streak</span><b>{currentStreak(stats)}</b></div>
+        </div>
+      </div>
+
+      <div className="logic-filters">
+        <div className="logic-topics" role="group" aria-label="Topics">
+          <button className={deck.picked.length ? "" : "active"} aria-pressed={!deck.picked.length} onClick={() => redeal([], deck.level)}><Icon name="shuffle" size={16}/>Random</button>
+          {TOPICS.map((topic) => (
+            <button key={topic} className={deck.picked.includes(topic) ? "active" : ""} aria-pressed={deck.picked.includes(topic)} onClick={() => toggle(topic)}>{topic}</button>
+          ))}
+        </div>
+        <div className="logic-levels" role="group" aria-label="Difficulty">
+          {levels.map((level) => <button key={level} className={deck.level === level ? "active" : ""} aria-pressed={deck.level === level} onClick={() => redeal(deck.picked, level)}>{level}</button>)}
+        </div>
+      </div>
+
+      <div className="logic-table">
+        <div className="logic-stage">
+          {card ? (
+            <FlashCard key={`${deck.at}-${card.lc}`} card={card} showTopic={deck.picked.length > 0} hinted={deck.hinted} onHint={() => setDeck({ ...deck, hinted: true })} onResult={answer}/>
+          ) : deck.order.length ? (
+            <Panel className="logic-done"><h2>Deck cleared</h2><p>You found the idea on {got} of {tries} tries.</p><button className="primary-button" onClick={() => redeal(deck.picked, deck.level)}>Deal the next deck</button></Panel>
+          ) : (
+            <Panel className="logic-done"><h2>No cards match</h2><p>There is no {deck.level.toLowerCase()} card in {deck.picked.join(", ")} yet.</p><button className="primary-button" onClick={() => redeal([], "All")}>Back to random</button></Panel>
+          )}
+        </div>
+        <aside className="logic-side">
+          <Panel>
+            <h2>This deck</h2>
+            <div className="logic-pips">{deck.order.map((_, i) => <i key={i} className={deck.results[i] ?? (i === deck.at ? "now" : "")}/>)}</div>
+            <p>{card ? `Card ${deck.at + 1} of ${deck.order.length}. Missed cards come back at the end.` : "Nothing left in this deck."}</p>
+            <p className="logic-keys">Space flips, H gives a hint, and 1 to 3 score the card.</p>
+          </Panel>
+          <Panel>
+            <h2>Topic mastery</h2>
+            {TOPICS.map((topic) => {
+              const all = CARDS.filter((c) => c.topic === topic);
+              const solved = all.filter((c) => stats.solved.includes(c.lc)).length;
+              return (
+                <div className="logic-mastery" key={topic}>
+                  <span>{topic}</span><span>{solved} of {all.length}</span>
+                  <div><i style={{ width: `${(solved / all.length) * 100}%` }}/></div>
+                </div>
+              );
+            })}
+          </Panel>
+        </aside>
+      </div>
+    </main>
+  );
+}

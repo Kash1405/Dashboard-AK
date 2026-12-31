@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import LockScreen from "./components/LockScreen";
 import SyncChip from "./components/SyncChip";
 import { Icon } from "./components/ui";
@@ -16,12 +16,16 @@ import Focus from "./tabs/Focus";
 import Goals from "./tabs/Goals";
 import Overview from "./tabs/Overview";
 
+// Loaded on first visit: the card library is large.
+const Logic = lazy(() => import("./tabs/Logic"));
+
 const tabs: { tab: Tab; icon: string }[] = [
   { tab: "Overview", icon: "grid" },
   { tab: "Focus", icon: "focus" },
   { tab: "Goals", icon: "flag" },
   { tab: "Experience", icon: "briefcase" },
   { tab: "Planner", icon: "flow" },
+  { tab: "Logic", icon: "bulb" },
   { tab: "Advisor", icon: "heart" },
 ];
 
@@ -32,20 +36,21 @@ function Header({ active, setActive, onLock }: { active: Tab; setActive: (tab: T
   const remaining = timerRemaining(timer, now.getTime());
   const initials = settings.name.trim().split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase() || "AK";
 
+  const menu = useRef<HTMLDialogElement>(null);
+  const go = (tab: Tab) => {
+    menu.current?.close();
+    setActive(tab);
+  };
+
   return (
+    <>
     <header className="topbar">
+      <button className="menu-button" onClick={() => menu.current?.showModal()} aria-label="Open menu" aria-haspopup="dialog"><Icon name="menu" size={22}/></button>
       <div className="brand" onClick={() => setActive("Overview")}>
         <div className="brand-mark"><span>12</span></div>
         <div><strong>KASH</strong><small>PERSONAL COMMAND</small></div>
       </div>
-      <nav className="tabs" aria-label="Dashboard sections">
-        {tabs.map(({ tab, icon }) => (
-          <button key={tab} className={active === tab ? "active" : ""} onClick={() => setActive(tab)}>
-            <Icon name={icon}/>
-            {tab}
-          </button>
-        ))}
-      </nav>
+      <span className="current-tab">{active}</span>
       <div className="header-actions">
         {timer.endsAt !== null && active !== "Focus" && (
           <button className="timer-chip" onClick={() => setActive("Focus")}><i/>{pad(Math.floor(remaining / 60))}:{pad(remaining % 60)}</button>
@@ -55,6 +60,18 @@ function Header({ active, setActive, onLock }: { active: Tab; setActive: (tab: T
         <div className="avatar" title={settings.name || "Set your name on the Overview tab"}>{initials}</div>
       </div>
     </header>
+    <dialog className="menu" ref={menu} aria-label="Menu" onClick={(event) => event.target === event.currentTarget && menu.current?.close()}>
+      <div className="menu-body">
+        <button className="menu-item" onClick={() => menu.current?.close()}><Icon name="x"/>Close</button>
+        <nav aria-label="Dashboard sections">
+          {tabs.map(({ tab, icon }) => (
+            <button key={tab} className={`menu-item ${active === tab ? "active" : ""}`} aria-current={active === tab ? "page" : undefined} onClick={() => go(tab)}><Icon name={icon}/>{tab}</button>
+          ))}
+        </nav>
+        <button className="menu-item" onClick={onLock}><Icon name="lock"/>Lock dashboard</button>
+      </div>
+    </dialog>
+    </>
   );
 }
 
@@ -167,6 +184,7 @@ export default function App() {
       {active === "Goals" && <Goals/>}
       {active === "Experience" && <Experience/>}
       {active === "Planner" && <Planner/>}
+      {active === "Logic" && <Suspense fallback={<main className="page"/>}><Logic/></Suspense>}
       {active === "Advisor" && <Advisor/>}
       <footer><span>KASH COMMAND · PRIVATE DASHBOARD</span><span>{driveOn ? "Source of truth: Google Drive › Personal Dashboard" : "Saved in this browser · connect Google Drive to sync"} <i/></span></footer>
     </div>
