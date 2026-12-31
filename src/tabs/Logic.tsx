@@ -1,7 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Icon, Panel } from "../components/ui";
 import { CARDS, TOPICS, leetcodeUrl, pythonOf, type LogicCard, type Topic } from "../lib/logic";
-import { currentStreak, deal, score, useLogicDeck, useLogicStats, worth, type Deck, type Result } from "../lib/logicGame";
+import { RESET_ALL, answerRow, carryOverTotals, deal, resetRow, statsOf, useLogicDeck, useLogicLog, worth, type Deck, type Result } from "../lib/logicGame";
+import { dateKey, useNow } from "../lib/utils";
 
 const levels: Deck["level"][] = ["All", "Easy", "Medium", "Hard"];
 const byNumber = new Map(CARDS.map((card) => [card.lc, card]));
@@ -128,7 +129,9 @@ function FlashCard({ card, showTopic, hinted, onHint, onResult }: CardProps) {
 }
 
 export default function Logic() {
-  const [stats, setStats] = useLogicStats();
+  const [log, setLog] = useLogicLog();
+  const today = dateKey(useNow(60000));
+  const stats = useMemo(() => statsOf(log, (lc) => byNumber.get(lc)?.topic), [log, today]); // today: the streak can lapse at midnight
   const [stored, setDeck] = useLogicDeck();
   const [first] = useState(() => deal(CARDS, [], "All", stats.solved));
   const deck = stored ?? first;
@@ -136,11 +139,19 @@ export default function Logic() {
   const tries = deck.results.filter((r) => r !== "skipped").length;
   const got = deck.results.filter((r) => r === "got").length;
 
+  useEffect(() => carryOverTotals(CARDS), []);
+
   const redeal = (picked: Topic[], level: Deck["level"]) => setDeck(deal(CARDS, picked, level, stats.solved));
   const toggle = (topic: Topic) => redeal(deck.picked.includes(topic) ? deck.picked.filter((t) => t !== topic) : [...deck.picked, topic], deck.level);
+  const reset = (what: Topic | typeof RESET_ALL) => {
+    const all = what === RESET_ALL;
+    if (!window.confirm(all ? "Reset your Logic points, streak and mastery to zero on all your devices?" : `Reset your ${what} mastery on all your devices? Your points and streak stay.`)) return;
+    setLog((rows) => [...rows, resetRow(what)]);
+    if (all) setDeck(deal(CARDS, deck.picked, deck.level, []));
+  };
   const answer = (result: Result) => {
     if (!card) return;
-    setStats(score(stats, card, result, deck.hinted));
+    if (result !== "skipped") setLog((rows) => [...rows, answerRow(card, result, deck.hinted)]);
     setDeck({ ...deck, order: result === "missed" ? [...deck.order, card.lc] : deck.order, results: [...deck.results, result], at: deck.at + 1, hinted: false });
   };
 
@@ -151,7 +162,7 @@ export default function Logic() {
         <div className="logic-score">
           <div><span>Points</span><b>{stats.points}</b></div>
           <div><span>In a row</span><b>{stats.run}</b></div>
-          <div><span>Day streak</span><b>{currentStreak(stats)}</b></div>
+          <div><span>Day streak</span><b>{stats.streak}</b></div>
         </div>
       </div>
 
@@ -191,11 +202,16 @@ export default function Logic() {
               const solved = all.filter((c) => stats.solved.includes(c.lc)).length;
               return (
                 <div className="logic-mastery" key={topic}>
-                  <span>{topic}</span><span>{solved} of {all.length}</span>
+                  <span>{topic}</span>
+                  <span>
+                    {solved > 0 && <button className="logic-reset" onClick={() => reset(topic)} aria-label={`Reset ${topic}`} title={`Reset ${topic}`}><Icon name="undo" size={13}/></button>}
+                    {solved} of {all.length}
+                  </span>
                   <div><i style={{ width: `${(solved / all.length) * 100}%` }}/></div>
                 </div>
               );
             })}
+            {(stats.points > 0 || stats.solved.length > 0 || stats.streak > 0) && <button className="text-button danger" onClick={() => reset(RESET_ALL)}><Icon name="undo" size={14}/>Reset everything</button>}
           </Panel>
         </aside>
       </div>

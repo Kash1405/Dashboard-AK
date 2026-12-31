@@ -1296,6 +1296,9 @@ input[type="range"] { width: 100%; accent-color: var(--red); height: 4px; margin
 .logic-pips .now { background: white; }
 .logic-mastery { display: grid; grid-template-columns: 1fr auto; font-size: 14px; gap: 5px; margin-bottom: 12px; color: #c9cbce; }
 .logic-mastery span + span { color: var(--dim); font-variant-numeric: tabular-nums; }
+.logic-mastery span + span { display: flex; align-items: center; gap: 4px; }
+.logic-reset { width: 28px; height: 28px; margin: -5px 0; border: 0; background: transparent; color: #868890; display: grid; place-items: center; cursor: pointer; }
+.logic-reset:hover { color: var(--red); }
 .logic-mastery div { grid-column: 1/-1; height: 4px; background: #2a2c31; }
 .logic-mastery i { display: block; height: 100%; background: var(--red); }
 
