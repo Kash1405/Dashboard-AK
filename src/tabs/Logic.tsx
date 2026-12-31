@@ -37,6 +37,7 @@ type CardProps = {
 
 function FlashCard({ card, showTopic, hinted, onHint, onResult }: CardProps) {
   const [flipped, setFlipped] = useState(false);
+  const [plain, setPlain] = useState(false); // the same question without the story
   const [height, setHeight] = useState<number>();
   const front = useRef<HTMLElement>(null);
   const back = useRef<HTMLElement>(null);
@@ -62,6 +63,7 @@ function FlashCard({ card, showTopic, hinted, onHint, onResult }: CardProps) {
         event.preventDefault();
         setFlipped(!flipped);
       } else if (event.key.toLowerCase() === "h" && !flipped && !hinted) onHint();
+      else if (event.key.toLowerCase() === "p" && !flipped) setPlain(!plain);
       else if (flipped && ["1", "2", "3"].includes(event.key)) onResult((["missed", "nearly", "got"] as const)[Number(event.key) - 1]);
     };
     window.addEventListener("keydown", onKey);
@@ -89,8 +91,10 @@ function FlashCard({ card, showTopic, hinted, onHint, onResult }: CardProps) {
             <span>{card.tail}</span>
           </div>
         </div>
+        {plain && <p className="logic-plain"><b>In plain words</b>{card.desc}</p>}
         {hinted && <p className="logic-hint">{card.hint}</p>}
         <div className="logic-actions">
+          <button className="secondary-button" onClick={() => setPlain(!plain)} aria-expanded={plain}>{plain ? "Hide plain version" : "Plain version"}</button>
           <button className="secondary-button" onClick={onHint} disabled={hinted}><Icon name="bulb" size={16}/>{hinted ? "Hint used" : "Hint, half points"}</button>
           <button className="secondary-button logic-skip" onClick={() => onResult("skipped")}>Skip</button>
           <button className="primary-button" onClick={() => setFlipped(true)}><Icon name="refresh" size={15}/>Flip card</button>
@@ -193,7 +197,7 @@ export default function Logic() {
             <h2>This deck</h2>
             <div className="logic-pips">{deck.order.map((_, i) => <i key={i} className={deck.results[i] ?? (i === deck.at ? "now" : "")}/>)}</div>
             <p>{card ? `Card ${deck.at + 1} of ${deck.order.length}. Missed cards come back at the end.` : "Nothing left in this deck."}</p>
-            <p className="logic-keys">Space flips, H gives a hint, and 1 to 3 score the card.</p>
+            <p className="logic-keys">Space flips, P shows the plain version, H gives a hint, and 1 to 3 score the card.</p>
           </Panel>
           <Panel>
             <h2>Topic mastery</h2>

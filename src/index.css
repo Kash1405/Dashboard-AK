@@ -1251,6 +1251,8 @@ input[type="range"] { width: 100%; accent-color: var(--red); height: 4px; margin
 .logic-tiles i.gap { min-width: 10px; padding: 0; background: none; }
 .logic-tiles span { color: var(--muted); font-size: 15px; margin-left: 8px; }
 .logic-page .logic-hint { border-left: 2px solid var(--amber); padding: 2px 0 2px 13px; color: #e9d9b8; font-size: 15px; margin-bottom: 18px; }
+.logic-page .logic-plain { border-left: 2px solid #6c6e74; padding: 2px 0 2px 13px; color: #d3d4d7; font-size: 15px; margin-bottom: 18px; }
+.logic-plain b { display: block; color: var(--muted); font-size: 13px; }
 .logic-actions { display: flex; flex-wrap: wrap; gap: 9px; }
 .logic-actions button, .logic-rate button { min-height: 42px; }
 .logic-skip { margin-left: auto; }

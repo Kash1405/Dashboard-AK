@@ -63,7 +63,7 @@ export const starter: LogicCard[] = [
     story: "A packer opens and closes boxes of three shapes: round, square and curly. A box may be opened inside another, but it must be closed before the one around it. You only have the packer's log.",
     ask: "Reading the log once, how do you know nothing was closed out of turn?",
     tiles: "( [ ] ) { }", tail: "This log is fine",
-    hint: "When a lid goes on, only one open box could it possibly belong to.",
+    hint: "When a lid goes on, there is only one open box it could belong to.",
     key: "The last box opened must be the first one closed. That is a stack.",
     steps: ["Push every opening bracket onto a stack.", "On a closing bracket, pop the top and check that the shapes match.", "At the end the stack must be empty, or a box was left open."],
     desc: "Given a string made only of the brackets ()[]{}, decide whether every bracket is closed by the same type and in the correct order.",
@@ -208,7 +208,7 @@ def groupAnagrams(self, strs):
     ask: "On a warm morning, whose doors should be knocked on, and when can the knocking stop?",
     tiles: "73 74 75 71 69 72 76 73", tail: "Waits: 1 1 4 2 1 1 0 0",
     hint: "Whoever arrived most recently is always the easiest to wake.",
-    key: "Sleeping guests are always in order, coolest on top. Wake from the top until one is still too warm.",
+    key: "Sleeping guests are always in order, coolest on top. Wake from the top, and stop at the first guest whose day was at least as warm as today.",
     steps: ["Keep a stack of days still waiting for something warmer.", "While today beats the day on top, pop it and record how long it waited.", "Push today. Whoever is left at the end gets 0."],
     desc: "Given daily temperatures, return for each day how many days you have to wait for a warmer one, or 0 if none comes.",
     code: `def dailyTemperatures(self, temperatures):
