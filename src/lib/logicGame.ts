@@ -14,7 +14,7 @@ export type LogicAnswer = {
   points: number;
 };
 export type LogicStats = { points: number; run: number; streak: number; solved: number[] };
-export type Deck = { picked: Topic[]; level: Level | "All"; order: number[]; at: number; results: Result[]; hinted: boolean };
+export type Deck = { picked: Topic[]; level: Level | "All"; order: number[]; at: number; results: Result[]; hinted: boolean; daily?: string; dealt?: string }; // daily: the set's date; dealt: the day it was opened
 
 export const DECK_SIZE = 10;
 export const POINTS: Record<Level, number> = { Easy: 10, Medium: 20, Hard: 30 };

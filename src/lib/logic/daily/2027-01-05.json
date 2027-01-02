@@ -1,0 +1,147 @@
+[
+  {
+    "lc": 389,
+    "name": "Find the Difference",
+    "topic": "Bits and math",
+    "level": "Easy",
+    "title": "The smuggled letter",
+    "story": "You sealed a bag of letter tiles. Overnight somebody shook it and dropped in one extra tile. You still have the list of what was in there before.",
+    "rules": [
+      "The bag now holds every old tile plus exactly one new one.",
+      "The tiles are in a different order.",
+      "The new tile may match a letter that was already there."
+    ],
+    "ask": "Which letter was added?",
+    "tiles": "a b c d | d e b a c",
+    "tail": "Before, then after: e was added",
+    "why": "Every letter pairs up with its copy, except the e.",
+    "hint": "What do you get if equal letters cancel each other out?",
+    "key": "XOR all the tiles together. Every pair cancels, and the extra one is left.",
+    "steps": [
+      "Start from 0.",
+      "XOR in the code of every letter from both lists. The order doesn't matter.",
+      "Turn the number that remains back into a letter."
+    ],
+    "desc": "String t is string s shuffled with one letter added. Return the added letter.",
+    "code": "def findTheDifference(self, s, t):\n    code = 0\n    for letter in s:\n        code ^= ord(letter)\n    for letter in t:\n        code ^= ord(letter)\n    return chr(code)",
+    "time": "O(n)",
+    "space": "O(1)",
+    "check": "for _ in range(200):\n    a = [random.choice(\"abcde\") for _ in range(random.randint(0, 8))]; x = random.choice(\"abcde\"); b = a + [x]; random.shuffle(b)\n    assert s.findTheDifference(\"\".join(a), \"\".join(b)) == x"
+  },
+  {
+    "lc": 682,
+    "name": "Baseball Game",
+    "topic": "Stacks",
+    "level": "Easy",
+    "title": "The fussy scorekeeper",
+    "story": "A scorekeeper writes scores down a page, one under another. Instead of a number, they are sometimes handed a letter or a sign that refers to the latest scores still on the page.",
+    "rules": [
+      "A number: write it down.",
+      "+ : write the sum of the last two scores. D : write double the last score.",
+      "C : cross out the last score, as if it was never written."
+    ],
+    "ask": "What do the scores left on the page add up to?",
+    "tiles": "5 2 C D +",
+    "tail": "Total: 30",
+    "why": "Write 5, write 2, cross out the 2, write double 5 (10), then write 5 + 10 (15). 5 + 10 + 15 = 30.",
+    "hint": "Every instruction only ever touches the bottom of the page.",
+    "key": "Keep the page as a stack. Every instruction reads or changes only its end.",
+    "steps": [
+      "Add plain numbers to the end.",
+      "For + and D, work out the new score from the last one or two and add it.",
+      "For C, remove the last one. Add up the page when you finish."
+    ],
+    "desc": "Apply a list of score operations (a number, '+', 'D' or 'C') to a record and return the sum of what is left.",
+    "code": "def calPoints(self, operations):\n    page = []\n    for op in operations:\n        if op == \"+\":\n            page.append(page[-1] + page[-2])\n        elif op == \"D\":\n            page.append(2 * page[-1])\n        elif op == \"C\":\n            page.pop()\n        else:\n            page.append(int(op))\n    return sum(page)",
+    "time": "O(n)",
+    "space": "O(n)",
+    "check": "assert s.calPoints([\"5\",\"2\",\"C\",\"D\",\"+\"]) == 30\nassert s.calPoints([\"5\",\"-2\",\"4\",\"C\",\"D\",\"9\",\"+\",\"+\"]) == 27\nassert s.calPoints([\"1\",\"C\"]) == 0"
+  },
+  {
+    "lc": 540,
+    "name": "Single Element in a Sorted Array",
+    "topic": "Binary search",
+    "level": "Medium",
+    "title": "The unmatched sock",
+    "story": "Socks lie in a long row, sorted by size. Every size appears exactly twice, except for one sock that has lost its partner. The row is far too long to check sock by sock.",
+    "rules": [
+      "The row is sorted, so partners lie side by side.",
+      "Exactly one sock has no partner.",
+      "Looking at every sock is too slow."
+    ],
+    "ask": "What size is the sock with no partner?",
+    "tiles": "1 1 2 3 3 4 4",
+    "tail": "The single sock is 2",
+    "why": "The 1s, 3s and 4s all have partners.",
+    "hint": "Number the places from 0. Before the single sock, does a pair start on an even place or an odd one?",
+    "key": "Pairs start on even places until the single sock, and on odd places after it. Search for that change.",
+    "steps": [
+      "Look at the middle, stepping back one if the place is odd, so it is even.",
+      "If that sock matches the next one, everything up to there is paired, so search to the right.",
+      "If not, the single sock is here or to the left. Stop when one place remains."
+    ],
+    "desc": "In a sorted array every value appears twice except one. Find that value in O(log n) time.",
+    "code": "def singleNonDuplicate(self, nums):\n    low, high = 0, len(nums) - 1\n    while low < high:\n        mid = (low + high) // 2\n        mid -= mid % 2\n        if nums[mid] == nums[mid + 1]:\n            low = mid + 2\n        else:\n            high = mid\n    return nums[low]",
+    "time": "O(log n)",
+    "space": "O(1)",
+    "check": "for n in range(1, 9):\n    for x in range(n): assert s.singleNonDuplicate(sorted(list(range(n)) * 2 + [])[:2*x+1] + [v for v in range(x+1, n) for _ in \"ab\"]) == x"
+  },
+  {
+    "lc": 692,
+    "name": "Top K Frequent Words",
+    "topic": "Heaps",
+    "level": "Medium",
+    "title": "The café's favourites",
+    "story": "A café keeps a list of every drink ordered today. The owner wants a board showing the k most popular drinks, with the most ordered at the top.",
+    "rules": [
+      "More orders means higher on the board.",
+      "If two drinks tie, the one earlier in the alphabet goes higher.",
+      "The board shows exactly k drinks."
+    ],
+    "ask": "What goes on the board, in order?",
+    "tiles": "tea mocha tea latte mocha chai",
+    "tail": "With k = 2: mocha, tea",
+    "why": "Mocha and tea were both ordered twice. Mocha comes first in the alphabet, so it goes higher.",
+    "hint": "You never need more than k drinks in the running. Which one should be easiest to throw out?",
+    "key": "Keep a heap of only k drinks, with the weakest on top ready to be thrown out.",
+    "steps": [
+      "Count the orders for each drink.",
+      "Push each drink on the heap. The weakest has the fewest orders or, in a tie, comes later in the alphabet.",
+      "Whenever there are more than k, pop the weakest. At the end, pop them all and reverse the order."
+    ],
+    "desc": "Return the k most frequent words, from most to least frequent, breaking ties alphabetically.",
+    "code": "import heapq\nfrom collections import Counter\n\nclass Drink:\n    def __init__(self, word, orders):\n        self.word, self.orders = word, orders\n    def __lt__(self, other):\n        if self.orders != other.orders:\n            return self.orders < other.orders\n        return self.word > other.word\n\nclass Solution:\n    def topKFrequent(self, words, k):\n        heap = []\n        for word, orders in Counter(words).items():\n            heapq.heappush(heap, Drink(word, orders))\n            if len(heap) > k:\n                heapq.heappop(heap)\n        return [heapq.heappop(heap).word for _ in range(k)][::-1]",
+    "time": "O(n log k)",
+    "space": "O(n)",
+    "check": "for _ in range(300):\n    a = [random.choice([\"tea\",\"mocha\",\"latte\",\"chai\",\"a\",\"b\"]) for _ in range(random.randint(1, 12))]; c = Counter(a); k = random.randint(1, len(c))\n    assert s.topKFrequent(a, k) == sorted(c, key=lambda w: (-c[w], w))[:k]\nassert s.topKFrequent(\"tea mocha tea latte mocha chai\".split(), 2) == [\"mocha\",\"tea\"]"
+  },
+  {
+    "lc": 130,
+    "name": "Surrounded Regions",
+    "topic": "Graphs",
+    "level": "Medium",
+    "title": "The flooded fields",
+    "story": "A map is a grid of land (X) and water (O). A farmer will fill in every pond that is fully shut in by land. Water that reaches the edge of the map drains out to sea and is left alone.",
+    "rules": [
+      "Water squares join up, down, left and right, but not diagonally.",
+      "If any square of a pond lies on the edge of the map, the whole pond stays.",
+      "Every other pond turns into land."
+    ],
+    "ask": "What does the map look like afterwards?",
+    "tiles": "X X X | X O X | X O X | X X O",
+    "tail": "Only the bottom-right O stays",
+    "why": "The two O squares in the middle form one pond with land all round it. The corner O is on the edge and only touches them diagonally.",
+    "hint": "It is hard to prove a pond is shut in. Which ponds are easy to spot instead?",
+    "key": "Work backwards: find the water that touches the edge, and fill in everything else.",
+    "steps": [
+      "Start from every O on the edge and mark all the water joined to it as safe.",
+      "Go through the whole map once.",
+      "Turn safe water back to O, and all other water to X."
+    ],
+    "desc": "In a grid of 'X' and 'O', change to 'X' every group of 'O's that isn't connected to the border.",
+    "code": "def solve(self, board):\n    rows, cols = len(board), len(board[0])\n    edge = [(r, c) for r in range(rows) for c in range(cols)\n            if r in (0, rows - 1) or c in (0, cols - 1)]\n    while edge:\n        r, c = edge.pop()\n        if 0 <= r < rows and 0 <= c < cols and board[r][c] == \"O\":\n            board[r][c] = \"S\"\n            edge += [(r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)]\n    for row in board:\n        for c in range(cols):\n            row[c] = \"O\" if row[c] == \"S\" else \"X\"",
+    "time": "O(rows · cols)",
+    "space": "O(rows · cols)",
+    "check": "def go(rows):\n    b = [list(r) for r in rows]; s.solve(b); return [\"\".join(r) for r in b]\nassert go([\"XXX\",\"XOX\",\"XOX\",\"XXO\"]) == [\"XXX\",\"XXX\",\"XXX\",\"XXO\"]\nassert go([\"XXXX\",\"XOOX\",\"XXOX\",\"XOXX\"]) == [\"XXXX\",\"XXXX\",\"XXXX\",\"XOXX\"]\nassert go([\"XOX\",\"XOX\",\"XXX\"]) == [\"XOX\",\"XOX\",\"XXX\"]\nassert go([\"O\"]) == [\"O\"]"
+  }
+]

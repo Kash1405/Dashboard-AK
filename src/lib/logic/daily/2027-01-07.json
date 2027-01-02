@@ -1,0 +1,147 @@
+[
+  {
+    "lc": 367,
+    "name": "Valid Perfect Square",
+    "topic": "Binary search",
+    "level": "Easy",
+    "title": "The square garden",
+    "story": "A gardener has a number of square paving stones and wants to lay all of them as one solid square, with the same number of rows and columns. Their calculator has no square root button.",
+    "rules": [
+      "Every stone must be used, and none may be cut.",
+      "You can't use a built-in square root.",
+      "Trying every side length from 1 upwards is too slow."
+    ],
+    "ask": "Can all the stones form one solid square?",
+    "tiles": "16 | 14",
+    "tail": "16: yes. 14: no",
+    "why": "16 stones make a 4 by 4 square. 3 by 3 uses 9 and 4 by 4 needs 16, so 14 can't work.",
+    "hint": "If a side of 50 needs too many stones, what does that tell you about 51?",
+    "key": "Bigger sides always need more stones, so halve the range of possible sides each time.",
+    "steps": [
+      "The side lies somewhere between 1 and the number of stones.",
+      "Try the middle side and multiply it by itself.",
+      "Too few stones used: go larger. Too many: go smaller. An exact match means yes."
+    ],
+    "desc": "Decide whether a positive integer is a perfect square without using a built-in square root.",
+    "code": "def isPerfectSquare(self, num):\n    low, high = 1, num\n    while low <= high:\n        side = (low + high) // 2\n        if side * side == num:\n            return True\n        if side * side < num:\n            low = side + 1\n        else:\n            high = side - 1\n    return False",
+    "time": "O(log n)",
+    "space": "O(1)",
+    "check": "sq = {i*i for i in range(1, 100)}\nfor n in range(1, 3000): assert s.isPerfectSquare(n) == (n in sq)"
+  },
+  {
+    "lc": 1710,
+    "name": "Maximum Units on a Truck",
+    "topic": "Greedy",
+    "level": "Easy",
+    "title": "One trip to the market",
+    "story": "Your van holds a fixed number of crates. The farm has several kinds of crate, and each kind holds a different number of apples. You get one trip and want to bring as many apples as you can.",
+    "rules": [
+      "Every crate takes up one space, whatever is inside.",
+      "For each kind you know how many crates there are and the apples in each one.",
+      "You can take some crates of a kind and leave the rest."
+    ],
+    "ask": "What is the largest number of apples you can bring?",
+    "tiles": "1×3 2×2 3×1",
+    "tail": "Crates × apples in each. Van holds 4: 8 apples",
+    "why": "Take the one crate of 3, both crates of 2 and a single crate of 1: 3 + 4 + 1 = 8.",
+    "hint": "All crates take the same space. So which one should go in first?",
+    "key": "Load the fullest crates first, because every crate costs the same space.",
+    "steps": [
+      "Sort the kinds by apples per crate, most first.",
+      "Take as many of each kind as there are, or as many as still fit.",
+      "Stop when the van is full."
+    ],
+    "desc": "Given box types as [number of boxes, units per box] and a limit on boxes, return the most units the truck can carry.",
+    "code": "def maximumUnits(self, boxTypes, truckSize):\n    total = 0\n    for boxes, units in sorted(boxTypes, key=lambda b: -b[1]):\n        take = min(boxes, truckSize)\n        total += take * units\n        truckSize -= take\n        if truckSize == 0:\n            break\n    return total",
+    "time": "O(n log n)",
+    "space": "O(n) for the sorted copy",
+    "check": "for _ in range(300):\n    b = [[random.randint(1, 4), random.randint(1, 9)] for _ in range(random.randint(1, 5))]; k = random.randint(1, 12)\n    assert s.maximumUnits(b, k) == sum(sorted((u for n, u in b for _ in range(n)), reverse=True)[:k])\nassert s.maximumUnits([[1,3],[2,2],[3,1]], 4) == 8"
+  },
+  {
+    "lc": 1249,
+    "name": "Minimum Remove to Make Valid Parentheses",
+    "topic": "Strings",
+    "level": "Medium",
+    "title": "The untidy typist",
+    "story": "A typist's text has brackets in all the wrong places. Some close before anything was opened, and some open and never close. You may only delete brackets, and as few as possible.",
+    "rules": [
+      "Every “(” needs a matching “)” somewhere after it.",
+      "Every “)” needs a matching “(” somewhere before it.",
+      "Letters are never deleted. If several answers work, any is fine."
+    ],
+    "ask": "What does the text look like after the fewest deletions?",
+    "tiles": "a ) b ( c ) d (",
+    "tail": "Becomes: ab(c)d",
+    "why": "The first “)” has nothing before it to match and the last “(” never closes. The middle pair is fine.",
+    "hint": "Reading left to right, when can you be certain a “)” is wrong? And when can you be certain about a “(”?",
+    "key": "A close with nothing open is wrong straight away. An open still waiting at the end is wrong too.",
+    "steps": [
+      "Walk along, keeping a stack of the places of open brackets.",
+      "At a “)”, pop the stack. If the stack is empty, delete this bracket.",
+      "At the end, delete every open bracket still on the stack."
+    ],
+    "desc": "Remove the fewest parentheses from a string of letters and parentheses so that what remains is balanced.",
+    "code": "def minRemoveToMakeValid(self, s):\n    text, waiting = list(s), []\n    for i, c in enumerate(text):\n        if c == \"(\":\n            waiting.append(i)\n        elif c == \")\":\n            if waiting:\n                waiting.pop()\n            else:\n                text[i] = \"\"\n    for i in waiting:\n        text[i] = \"\"\n    return \"\".join(text)",
+    "time": "O(n)",
+    "space": "O(n)",
+    "check": "def ok(w):\n    d = 0\n    for c in w:\n        d += (c == \"(\") - (c == \")\")\n        if d < 0: return False\n    return d == 0\nfor n in range(0, 8):\n    for p in product(\"()a\", repeat=n):\n        w = \"\".join(p); r = s.minRemoveToMakeValid(w)\n        assert ok(r) and r.count(\"a\") == w.count(\"a\")\n        if n < 7: assert len(r) == max(len(x) for k in range(n+1) for x in combinations(w, k) if ok(x) and x.count(\"a\") == w.count(\"a\"))\nassert s.minRemoveToMakeValid(\"a)b(c)d(\") == \"ab(c)d\""
+  },
+  {
+    "lc": 646,
+    "name": "Maximum Length of Pair Chain",
+    "topic": "Intervals",
+    "level": "Medium",
+    "title": "The film marathon",
+    "story": "A festival gives you the start and end time of every film. You want to see as many whole films as you can in one day, in any order you like.",
+    "rules": [
+      "A film must start strictly after the previous one ends.",
+      "You watch every film you choose from start to end.",
+      "You don't have to fill the whole day."
+    ],
+    "ask": "How many films can you watch at most?",
+    "tiles": "1-4 2-3 5-9 7-8",
+    "tail": "Start-end times: 2 films",
+    "why": "For example, watch 2-3 and then 7-8. Films 5-9 and 7-8 overlap, and so do 1-4 and 2-3, so 2 is the most.",
+    "hint": "Which film leaves you free the earliest?",
+    "key": "Always choose the film that ends first. It leaves the most time for everything else.",
+    "steps": [
+      "Sort the films by their end time.",
+      "Take a film if it starts after the last one you took ended.",
+      "Otherwise skip it, and count the ones you take."
+    ],
+    "desc": "Pair [c, d] can follow [a, b] when b < c. Return the length of the longest chain you can build from the given pairs.",
+    "code": "def findLongestChain(self, pairs):\n    films, free_from = 0, float(\"-inf\")\n    for start, end in sorted(pairs, key=lambda p: p[1]):\n        if start > free_from:\n            films += 1\n            free_from = end\n    return films",
+    "time": "O(n log n)",
+    "space": "O(n) for the sorted copy",
+    "check": "def slow(ps, free=-99): return max([0] + [1 + slow(ps, e) for b, e in ps if b > free])\nfor _ in range(200):\n    ps = [[x, x + random.randint(1, 4)] for x in (random.randint(0, 9) for _ in range(random.randint(1, 6)))]\n    assert s.findLongestChain(ps) == slow(ps)\nassert s.findLongestChain([[1,4],[2,3],[5,9],[7,8]]) == 2"
+  },
+  {
+    "lc": 63,
+    "name": "Unique Paths II",
+    "topic": "Dynamic programming",
+    "level": "Medium",
+    "title": "The cautious robot",
+    "story": "A robot starts in the top-left square of a room and must reach the bottom-right square. Some squares are blocked by furniture.",
+    "rules": [
+      "The robot only moves right or down, one square at a time.",
+      "It can't enter a blocked square.",
+      "Two routes are different if they differ in at least one square."
+    ],
+    "ask": "How many different routes can the robot take?",
+    "tiles": "0 0 0 | 0 1 0 | 0 0 0",
+    "tail": "1 = furniture. Routes: 2",
+    "why": "With the middle square blocked, the robot can only go round the top right or round the bottom left.",
+    "hint": "Which two squares can the robot be on just before it steps into this one?",
+    "key": "Routes to a square are the routes to the one above plus the routes to the one on its left. Furniture has 0.",
+    "steps": [
+      "Keep one row of route counts, starting with a single route into the first column.",
+      "Go row by row. Set a blocked square to 0.",
+      "Otherwise, add the count on its left to the count already there, which came from above."
+    ],
+    "desc": "Count the paths from the top-left to the bottom-right of a grid, moving only right or down and avoiding cells marked 1.",
+    "code": "def uniquePathsWithObstacles(self, obstacleGrid):\n    routes = [1] + [0] * (len(obstacleGrid[0]) - 1)\n    for row in obstacleGrid:\n        for c, blocked in enumerate(row):\n            if blocked:\n                routes[c] = 0\n            elif c:\n                routes[c] += routes[c - 1]\n    return routes[-1]",
+    "time": "O(rows · cols)",
+    "space": "O(cols)",
+    "check": "def slow(g, r=0, c=0):\n    if r == len(g) or c == len(g[0]) or g[r][c]: return 0\n    return 1 if (r, c) == (len(g)-1, len(g[0])-1) else slow(g, r+1, c) + slow(g, r, c+1)\nfor _ in range(300):\n    w = random.randint(1, 4); g = [[int(random.random() < .25) for _ in range(w)] for _ in range(random.randint(1, 4))]\n    assert s.uniquePathsWithObstacles(g) == slow(g)"
+  }
+]

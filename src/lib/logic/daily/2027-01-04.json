@@ -1,0 +1,146 @@
+[
+  {
+    "lc": 997,
+    "name": "Find the Town Judge",
+    "topic": "Graphs",
+    "level": "Easy",
+    "title": "The quiet judge",
+    "story": "In a town of n people, rumour says one of them is secretly the judge. You have a list of notes, and each note says that one person trusts another.",
+    "rules": [
+      "The judge trusts nobody.",
+      "Everybody else trusts the judge.",
+      "The people are numbered 1 to n. If nobody fits both rules, answer -1."
+    ],
+    "ask": "Who is the judge?",
+    "tiles": "1→3 2→3 1→2",
+    "tail": "With 3 people, it's person 3",
+    "why": "Person 3 is trusted by both of the others and trusts nobody.",
+    "hint": "Give each person one score that goes up when they are trusted and down when they trust.",
+    "key": "Trusted minus trusting: only the judge can score exactly n - 1.",
+    "steps": [
+      "For every note, take one from the person who trusts and give one to the person trusted.",
+      "Look for somebody whose score is n - 1.",
+      "If nobody has it, answer -1."
+    ],
+    "desc": "Given pairs [a, b] meaning a trusts b among n people, return the person who trusts nobody and is trusted by everyone else, or -1.",
+    "code": "def findJudge(self, n, trust):\n    score = [0] * (n + 1)\n    for a, b in trust:\n        score[a] -= 1\n        score[b] += 1\n    for person in range(1, n + 1):\n        if score[person] == n - 1:\n            return person\n    return -1",
+    "time": "O(n + notes)",
+    "space": "O(n)",
+    "check": "for n in range(1, 4):\n    pairs = [[a, b] for a in range(1, n+1) for b in range(1, n+1) if a != b]\n    for m in range(1 << len(pairs)):\n        t = [p for i, p in enumerate(pairs) if m >> i & 1]\n        want = [j for j in range(1, n+1) if all(a != j for a, _ in t) and all([a, j] in t for a in range(1, n+1) if a != j)]\n        assert s.findJudge(n, t) == (want[0] if want else -1)"
+  },
+  {
+    "lc": 83,
+    "name": "Remove Duplicates from Sorted List",
+    "topic": "Linked lists",
+    "level": "Easy",
+    "title": "The stuttering conga line",
+    "story": "Dancers stand in a line, each with their hands on the shoulders of the dancer in front of them. They are sorted by shirt number, and some shirt numbers repeat. You want one dancer for each number.",
+    "rules": [
+      "The line is sorted, so equal numbers stand together.",
+      "You can only walk along the line from one end, dancer by dancer.",
+      "Dancers leave by being let go of. Nobody swaps places."
+    ],
+    "ask": "What does the line look like with one dancer for each number?",
+    "tiles": "1 1 2 3 3",
+    "tail": "Left standing: 1, 2, 3",
+    "why": "One of the 1s and one of the 3s leave. The rest keep their order.",
+    "hint": "Equal numbers are always neighbours, so who is the only dancer you need to compare with?",
+    "key": "Compare each dancer with the next one. If they match, link past the next one.",
+    "steps": [
+      "Start at the first dancer.",
+      "If the next dancer has the same number, link to the one after them and stay put.",
+      "If the number is different, step forward."
+    ],
+    "desc": "Given the head of a sorted linked list, delete the repeats so each value appears once, and return the list.",
+    "code": "def deleteDuplicates(self, head):\n    node = head\n    while node and node.next:\n        if node.val == node.next.val:\n            node.next = node.next.next\n        else:\n            node = node.next\n    return head",
+    "time": "O(n)",
+    "space": "O(1)",
+    "check": "for _ in range(200):\n    a = sorted(random.randint(0, 5) for _ in range(random.randint(0, 9)))\n    assert unlinked(s.deleteDuplicates(linked(a))) == sorted(set(a))"
+  },
+  {
+    "lc": 274,
+    "name": "H-Index",
+    "topic": "Arrays",
+    "level": "Medium",
+    "title": "The honest boast",
+    "story": "A baker counts how many five-star reviews each of their cakes has. They want to boast: “I have h cakes with at least h reviews each.” The boast must be true, and h should be as big as possible.",
+    "rules": [
+      "h must be a whole number.",
+      "At least h cakes need h or more reviews each."
+    ],
+    "ask": "What is the biggest h the baker can honestly claim?",
+    "tiles": "3 0 6 1 5",
+    "tail": "Biggest honest h: 3",
+    "why": "Three cakes (3, 6 and 5) have at least 3 reviews. Claiming 4 fails, because only two cakes have 4 or more.",
+    "hint": "h can never be more than the number of cakes, so a cake with 1,000 reviews is no better than one with n.",
+    "key": "Count the cakes at each review total, treating anything above n as n, then add up from the top.",
+    "steps": [
+      "Make n + 1 counters and drop each cake into its own, with big totals going into the last one.",
+      "Walk down from n, adding up the cakes seen so far.",
+      "The first h where that sum reaches h is the answer."
+    ],
+    "desc": "Given the citation count of each of a researcher's papers, return the largest h such that at least h papers have h or more citations.",
+    "code": "def hIndex(self, citations):\n    n = len(citations)\n    count = [0] * (n + 1)\n    for c in citations:\n        count[min(c, n)] += 1\n    papers = 0\n    for h in range(n, -1, -1):\n        papers += count[h]\n        if papers >= h:\n            return h",
+    "time": "O(n)",
+    "space": "O(n)",
+    "check": "for _ in range(300):\n    a = [random.randint(0, 9) for _ in range(random.randint(1, 8))]\n    assert s.hIndex(a) == max(h for h in range(len(a)+1) if sum(c >= h for c in a) >= h)\nassert s.hIndex([3,0,6,1,5]) == 3"
+  },
+  {
+    "lc": 216,
+    "name": "Combination Sum III",
+    "topic": "Backtracking",
+    "level": "Medium",
+    "title": "The picky locker code",
+    "story": "You forgot your locker code, but you remember three things: how many digits it has (k), what they add up to (n), and that each digit is larger than the one before it.",
+    "rules": [
+      "Only the digits 1 to 9 are used.",
+      "Each digit is larger than the one before, so none repeats.",
+      "Exactly k digits must add up to exactly n."
+    ],
+    "ask": "Which codes are possible?",
+    "tiles": "1 2 6 | 1 3 5 | 2 3 4",
+    "tail": "All the codes for k = 3, n = 9",
+    "why": "These are the only three rising sets of three digits that add up to 9.",
+    "hint": "Choose the digits from left to right. What does your last choice rule out?",
+    "key": "Build the code digit by digit, always going up, and turn back once the sum is too big.",
+    "steps": [
+      "Choose a digit larger than the last one and subtract it from what is left.",
+      "If that leaves less than zero, stop trying larger digits.",
+      "When k digits are chosen and nothing is left, keep the code. Then undo the last digit and try the next."
+    ],
+    "desc": "Return every set of k different digits from 1 to 9 that adds up to n.",
+    "code": "def combinationSum3(self, k, n):\n    codes, code = [], []\n    def pick(first, left):\n        if len(code) == k:\n            if left == 0:\n                codes.append(code[:])\n            return\n        for digit in range(first, 10):\n            if digit > left:\n                break\n            code.append(digit)\n            pick(digit + 1, left - digit)\n            code.pop()\n    pick(1, n)\n    return codes",
+    "time": "O(C(9, k) · k)",
+    "space": "O(k) beyond the output",
+    "check": "for k in range(2, 10):\n    for n in range(1, 50): assert s.combinationSum3(k, n) == [list(c) for c in combinations(range(1, 10), k) if sum(c) == n]"
+  },
+  {
+    "lc": 279,
+    "name": "Perfect Squares",
+    "topic": "Dynamic programming",
+    "level": "Medium",
+    "title": "Sheets of tiles",
+    "story": "You need exactly n small tiles to cover a floor. The shop only sells them in square sheets: 1 tile, 4 tiles, 9 tiles, 16 tiles and so on. You want to carry as few sheets as possible.",
+    "rules": [
+      "Every sheet holds a square number of tiles.",
+      "You can buy as many of each size as you like.",
+      "The total must be exactly n, with no tiles left over."
+    ],
+    "ask": "What is the smallest number of sheets you can buy?",
+    "tiles": "4 4 4",
+    "tail": "For n = 12: 3 sheets",
+    "why": "Starting with the biggest sheet, 9, leaves 3 more tiles and makes 4 sheets. Three sheets of 4 are better.",
+    "hint": "Suppose you knew the best answer for every smaller floor. What could your last sheet be?",
+    "key": "The best for n is one sheet plus the best for what remains, over every sheet that fits.",
+    "steps": [
+      "The best for 0 tiles is 0 sheets.",
+      "For each size from 1 to n, try every square that fits as the last sheet.",
+      "Keep the smallest result: one more than the best for the size without that sheet."
+    ],
+    "desc": "Return the fewest perfect square numbers that add up to n.",
+    "code": "def numSquares(self, n):\n    best = [0] * (n + 1)\n    for size in range(1, n + 1):\n        best[size] = size\n        side = 1\n        while side * side <= size:\n            best[size] = min(best[size], best[size - side * side] + 1)\n            side += 1\n    return best[n]",
+    "time": "O(n · √n)",
+    "space": "O(n)",
+    "check": "def slow(n):\n    k, reach = 0, {0}\n    while n not in reach: k += 1; reach = {r + q*q for r in reach for q in range(1, 15) if r + q*q <= n}\n    return k\nfor n in range(1, 120): assert s.numSquares(n) == slow(n)"
+  }
+]

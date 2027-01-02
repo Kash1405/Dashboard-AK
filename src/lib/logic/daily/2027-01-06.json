@@ -1,0 +1,146 @@
+[
+  {
+    "lc": 409,
+    "name": "Longest Palindrome",
+    "topic": "Hash maps",
+    "level": "Easy",
+    "title": "The mirror necklace",
+    "story": "You have a box of lettered beads and want to string the longest necklace you can that reads the same from either end. You may put the beads in any order.",
+    "rules": [
+      "Use each bead at most once.",
+      "You don't have to use them all.",
+      "Capital and small letters count as different beads."
+    ],
+    "ask": "How many beads can the longest such necklace have?",
+    "tiles": "a b c c c c d d",
+    "tail": "Longest: 7",
+    "why": "Four c beads and two d beads go in matching pairs, and one spare bead sits in the middle: dccaccd.",
+    "hint": "Every bead needs a twin on the other side. Which one place is the exception?",
+    "key": "Use every pair you have, then put one spare bead in the middle if there is one.",
+    "steps": [
+      "Count each kind of bead.",
+      "Add the largest even number from each count.",
+      "If any bead is left over, add one for the middle."
+    ],
+    "desc": "Given a string, return the length of the longest palindrome you can build from its letters.",
+    "code": "from collections import Counter\n\ndef longestPalindrome(self, s):\n    pairs = sum(count // 2 * 2 for count in Counter(s).values())\n    return pairs + (pairs < len(s))",
+    "time": "O(n)",
+    "space": "O(1), one counter per letter",
+    "check": "assert s.longestPalindrome(\"abccccdd\") == 7\nfor _ in range(60):\n    w = \"\".join(random.choice(\"abA\") for _ in range(random.randint(1, 6)))\n    assert s.longestPalindrome(w) == max(n for n in range(1, len(w)+1) if any(p == p[::-1] for p in permutations(w, n)))"
+  },
+  {
+    "lc": 111,
+    "name": "Minimum Depth of Binary Tree",
+    "topic": "Trees",
+    "level": "Easy",
+    "title": "The nearest exit",
+    "story": "You are at the entrance of a cave. Each room leads down to at most two deeper rooms. A room that leads nowhere further has a ladder to the surface.",
+    "rules": [
+      "Only rooms with no deeper rooms have a ladder.",
+      "Count every room you stand in, including the entrance."
+    ],
+    "ask": "What is the fewest rooms you must pass through to reach a ladder?",
+    "tiles": "3 | 9 20 | 15 7",
+    "tail": "Fewest: 2 rooms",
+    "why": "Room 3 is the entrance and leads to 9 and 20. Room 9 is a dead end with a ladder, so 3 then 9 is enough.",
+    "hint": "If you explored all the rooms one level at a time, what would the first dead end tell you?",
+    "key": "Search level by level. The first room with nothing below it is the nearest.",
+    "steps": [
+      "Start with only the entrance, at depth 1.",
+      "Visit every room on the current level before going deeper.",
+      "Stop at the first room with no rooms below it and return its depth."
+    ],
+    "desc": "Return the number of nodes on the shortest path from the root of a binary tree down to a leaf.",
+    "code": "from collections import deque\n\ndef minDepth(self, root):\n    queue = deque([(root, 1)] if root else [])\n    while queue:\n        room, depth = queue.popleft()\n        if not room.left and not room.right:\n            return depth\n        for deeper in (room.left, room.right):\n            if deeper:\n                queue.append((deeper, depth + 1))\n    return 0",
+    "time": "O(n)",
+    "space": "O(n)",
+    "check": "assert s.minDepth(tree([3,9,20,None,None,15,7])) == 2\nassert s.minDepth(tree([2,None,3,None,4])) == 3\nassert s.minDepth(None) == 0\nassert s.minDepth(tree([1])) == 1"
+  },
+  {
+    "lc": 1493,
+    "name": "Longest Subarray of 1's After Deleting One Element",
+    "topic": "Sliding window",
+    "level": "Medium",
+    "title": "Cut one frame",
+    "story": "A film strip has good frames (1) and ruined frames (0). You must cut out exactly one frame and tape the two sides together. You want the longest stretch of good frames afterwards.",
+    "rules": [
+      "You must cut exactly one frame, even if all of them are good.",
+      "After the cut, the two sides touch.",
+      "The stretch can't contain any ruined frames."
+    ],
+    "ask": "How many good frames can the longest stretch have?",
+    "tiles": "0 1 1 1 0 1 1 0 1",
+    "tail": "Longest: 5",
+    "why": "Cut the 0 between the 3 good frames and the 2 good frames, and they join into 5.",
+    "hint": "How many ruined frames can a stretch contain before one cut can't save it?",
+    "key": "Find the longest window with at most one 0. One frame of it is always cut.",
+    "steps": [
+      "Grow the window to the right, counting the zeros.",
+      "When it holds two zeros, move the left end in until one is gone.",
+      "The result is the longest window minus one, for the frame you cut."
+    ],
+    "desc": "Delete exactly one element from an array of 0s and 1s, and return the length of the longest run of 1s that results.",
+    "code": "def longestSubarray(self, nums):\n    left = zeros = best = 0\n    for right, n in enumerate(nums):\n        zeros += n == 0\n        while zeros > 1:\n            zeros -= nums[left] == 0\n            left += 1\n        best = max(best, right - left)\n    return best",
+    "time": "O(n)",
+    "space": "O(1)",
+    "check": "def run(a): return max(len(x) for x in \"\".join(map(str, a)).split(\"0\"))\nfor n in range(1, 10):\n    for a in product([0, 1], repeat=n): assert s.longestSubarray(list(a)) == max(run(a[:i] + a[i+1:]) for i in range(n))"
+  },
+  {
+    "lc": 86,
+    "name": "Partition List",
+    "topic": "Linked lists",
+    "level": "Medium",
+    "title": "Short riders first",
+    "story": "People queue for a ride, each holding the hand of the person behind. The guard wants everyone shorter than x at the front. Nobody should feel cheated, so each group keeps its own order.",
+    "rules": [
+      "People shorter than x go before everyone else.",
+      "People of exactly height x belong to the second group.",
+      "Inside each group, the original order stays the same."
+    ],
+    "ask": "What is the new order of the queue?",
+    "tiles": "1 4 3 2 5 2",
+    "tail": "With x = 3: 1, 2, 2, 4, 3, 5",
+    "why": "1, 2 and 2 are below 3 and keep their order. So do 4, 3 and 5.",
+    "hint": "Don't shuffle one queue. How many queues would make this easy?",
+    "key": "Build two queues as you walk, then join the end of the first to the start of the second.",
+    "steps": [
+      "Start two empty queues, one for short riders and one for the rest.",
+      "Walk the line once, adding each person to the end of their queue.",
+      "Close off the second queue, then link the first one to it."
+    ],
+    "desc": "Rearrange a linked list so nodes with values below x come before the others, keeping the original order within each part.",
+    "code": "def partition(self, head, x):\n    short = short_end = ListNode()\n    rest = rest_end = ListNode()\n    while head:\n        if head.val < x:\n            short_end.next = head\n            short_end = head\n        else:\n            rest_end.next = head\n            rest_end = head\n        head = head.next\n    rest_end.next = None\n    short_end.next = rest.next\n    return short.next",
+    "time": "O(n)",
+    "space": "O(1)",
+    "check": "for _ in range(200):\n    a = [random.randint(0, 6) for _ in range(random.randint(0, 8))]; x = random.randint(0, 7)\n    assert unlinked(s.partition(linked(a), x)) == [v for v in a if v < x] + [v for v in a if v >= x]"
+  },
+  {
+    "lc": 32,
+    "name": "Longest Valid Parentheses",
+    "topic": "Stacks",
+    "level": "Hard",
+    "title": "The longest tidy stretch",
+    "story": "A row of doors is marked “(” for open and “)” for close. A stretch is tidy when every open door is matched by a later close door, and no close door comes without an open one before it.",
+    "rules": [
+      "A stretch is a run of doors side by side, with none skipped.",
+      "Tidy stretches can sit next to each other or inside one another.",
+      "An empty stretch has length 0."
+    ],
+    "ask": "How long is the longest tidy stretch?",
+    "tiles": ") ( ) ( ) )",
+    "tail": "Longest: 4",
+    "why": "The four doors in the middle, “()()”, are tidy. The first and last doors match nothing.",
+    "hint": "When a door finds its match, the tidy stretch reaches back to the last door that is still unmatched.",
+    "key": "Keep the places of unmatched doors on a stack. A tidy stretch runs from just after the top one to here.",
+    "steps": [
+      "Start the stack with -1, the place just before the first door.",
+      "Push the place of every open door. For a close door, pop.",
+      "If the stack is now empty, push this place as the new barrier. Otherwise, the stretch length is this place minus the top."
+    ],
+    "desc": "Given a string of '(' and ')', return the length of the longest well-formed stretch.",
+    "code": "def longestValidParentheses(self, s):\n    stack, best = [-1], 0\n    for i, door in enumerate(s):\n        if door == \"(\":\n            stack.append(i)\n            continue\n        stack.pop()\n        if stack:\n            best = max(best, i - stack[-1])\n        else:\n            stack.append(i)\n    return best",
+    "time": "O(n)",
+    "space": "O(n)",
+    "check": "def ok(w):\n    d = 0\n    for c in w:\n        d += 1 if c == \"(\" else -1\n        if d < 0: return False\n    return d == 0\nfor n in range(0, 11):\n    for p in product(\"()\", repeat=n):\n        w = \"\".join(p); assert s.longestValidParentheses(w) == max(j - i for i in range(n+1) for j in range(i, n+1) if ok(w[i:j]))"
+  }
+]

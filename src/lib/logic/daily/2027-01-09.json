@@ -1,0 +1,147 @@
+[
+  {
+    "lc": 345,
+    "name": "Reverse Vowels of a String",
+    "topic": "Two pointers",
+    "level": "Easy",
+    "title": "The vowels swap seats",
+    "story": "The letters of a word sit in a row of chairs. On a signal, only the vowels stand up. They sit back down in the same chairs, but in the opposite order.",
+    "rules": [
+      "The vowels are a, e, i, o and u, small or capital.",
+      "Every other letter stays in its chair.",
+      "A letter keeps its capital when it moves."
+    ],
+    "ask": "What does the row spell now?",
+    "tiles": "h e l l o",
+    "tail": "Spells: holle",
+    "why": "The vowels are e and o. They swap chairs, and h, l and l don't move.",
+    "hint": "Which two vowels trade places first?",
+    "key": "The first vowel swaps with the last, the second with the second-to-last, and so on.",
+    "steps": [
+      "Put one finger at each end of the word.",
+      "Move each finger inward until it reaches a vowel.",
+      "Swap those two, step both fingers in, and stop when they meet."
+    ],
+    "desc": "Reverse only the vowels of a string, leaving every other character where it is.",
+    "code": "def reverseVowels(self, s):\n    row, i, j = list(s), 0, len(s) - 1\n    while i < j:\n        if row[i] not in \"aeiouAEIOU\":\n            i += 1\n        elif row[j] not in \"aeiouAEIOU\":\n            j -= 1\n        else:\n            row[i], row[j] = row[j], row[i]\n            i, j = i + 1, j - 1\n    return \"\".join(row)",
+    "time": "O(n)",
+    "space": "O(n) for the list of letters",
+    "check": "for _ in range(300):\n    w = \"\".join(random.choice(\"abcEiO\") for _ in range(random.randint(0, 9))); v = [c for c in w if c in \"aEiO\"]\n    assert s.reverseVowels(w) == \"\".join(v.pop() if c in \"aEiO\" else c for c in w)\nassert s.reverseVowels(\"hello\") == \"holle\""
+  },
+  {
+    "lc": 530,
+    "name": "Minimum Absolute Difference in BST",
+    "topic": "Trees",
+    "level": "Easy",
+    "title": "The closest ages",
+    "story": "A family tree has an odd rule. For every person, everybody on their left branch is younger and everybody on their right branch is older. You want the two people closest in age.",
+    "rules": [
+      "The rule holds for every person and their whole left and right branches.",
+      "No two people have the same age.",
+      "The two people can be anywhere in the tree."
+    ],
+    "ask": "What is the smallest age gap between any two people?",
+    "tiles": "40 | 20 60 | 10 30",
+    "tail": "Smallest gap: 10",
+    "why": "40 is at the top with 20 and 60 below it, and 10 and 30 sit below 20. In order, the ages are 10, 20, 30, 40, 60.",
+    "hint": "If the ages were in a sorted list, which pairs would you need to compare?",
+    "key": "Left, self, right visits the ages in sorted order, and the closest two are always neighbours.",
+    "steps": [
+      "Visit the left branch, then the person, then the right branch.",
+      "Compare each age with the one visited just before.",
+      "Keep the smallest gap."
+    ],
+    "desc": "Return the smallest difference between the values of any two nodes in a binary search tree.",
+    "code": "def getMinimumDifference(self, root):\n    gap, last = float(\"inf\"), float(\"-inf\")\n    stack, node = [], root\n    while stack or node:\n        while node:\n            stack.append(node)\n            node = node.left\n        node = stack.pop()\n        gap = min(gap, node.val - last)\n        last = node.val\n        node = node.right\n    return gap",
+    "time": "O(n)",
+    "space": "O(h), the height of the tree",
+    "check": "def grow(root, v):\n    if not root: return TreeNode(v)\n    if v < root.val: root.left = grow(root.left, v)\n    else: root.right = grow(root.right, v)\n    return root\nfor _ in range(200):\n    a = random.sample(range(60), random.randint(2, 9)); r = None\n    for v in a: r = grow(r, v)\n    assert s.getMinimumDifference(r) == min(abs(x-y) for x, y in combinations(a, 2))"
+  },
+  {
+    "lc": 1658,
+    "name": "Minimum Operations to Reduce X to Zero",
+    "topic": "Sliding window",
+    "level": "Medium",
+    "title": "Eating from both ends",
+    "story": "A row of chocolate bars lies in front of you, each labelled with its number of pieces. You want to eat exactly x pieces. You can only take the whole bar at the left end or the right end.",
+    "rules": [
+      "Take one bar at a time, from either end.",
+      "You always eat the whole bar.",
+      "The pieces must add up to exactly x. If that can't be done, answer -1."
+    ],
+    "ask": "What is the fewest bars you can take?",
+    "tiles": "3 2 20 1 1 3",
+    "tail": "With x = 10: 5 bars",
+    "why": "Take 3 and 2 from the left, then 3, 1 and 1 from the right: 10 pieces. Only the 20 is left.",
+    "hint": "Look at the bars you leave behind. Where do they always sit?",
+    "key": "The bars you leave are one unbroken stretch, so find the longest stretch that adds up to total minus x.",
+    "steps": [
+      "The stretch you leave must add up to the total minus x.",
+      "Slide a window: grow it on the right, and shrink it on the left when the sum is too big.",
+      "The fewest bars taken is all the bars minus the longest stretch that fits."
+    ],
+    "desc": "Remove numbers from either end of an array of positive integers until they add up to exactly x. Return the fewest removals, or -1.",
+    "code": "def minOperations(self, nums, x):\n    keep = sum(nums) - x\n    if keep < 0:\n        return -1\n    left = total = 0\n    longest = -1\n    for right, n in enumerate(nums):\n        total += n\n        while total > keep:\n            total -= nums[left]\n            left += 1\n        if total == keep:\n            longest = max(longest, right - left + 1)\n    return len(nums) - longest if longest >= 0 else -1",
+    "time": "O(n)",
+    "space": "O(1)",
+    "check": "for _ in range(600):\n    a = [random.randint(1, 5) for _ in range(random.randint(1, 8))]; x = random.randint(1, 25); n = len(a)\n    w = [i + j for i in range(n+1) for j in range(n+1-i) if sum(a[:i]) + sum(a[n-j:]) == x]\n    assert s.minOperations(a, x) == (min(w) if w else -1), (a, x)\nassert s.minOperations([3,2,20,1,1,3], 10) == 5"
+  },
+  {
+    "lc": 201,
+    "name": "Bitwise AND of Numbers Range",
+    "topic": "Bits and math",
+    "level": "Medium",
+    "title": "The lights that never blink",
+    "story": "A machine shows a number in binary on a row of lights. It counts up from one number to another, one step at a time. Some lights go off at some point, and some stay on the whole time.",
+    "rules": [
+      "A light that is on means 1, and off means 0.",
+      "The start and end numbers are both shown.",
+      "The range can be huge, so you can't watch every step."
+    ],
+    "ask": "Which number do the lights that stayed on the whole time spell?",
+    "tiles": "101 110 111",
+    "tail": "5 to 7 in binary: 100, which is 4",
+    "why": "Only the leftmost light is on in all three numbers. The other two are each off at least once.",
+    "hint": "Write the first and last numbers above each other. From the first place they differ, what happened to every light to the right?",
+    "key": "Only the part that both numbers start with survives. Every light after it goes off at some point.",
+    "steps": [
+      "Shift both numbers right, one place at a time, until they are equal.",
+      "Count how many places you shifted.",
+      "Shift the result back left by that many, which fills the lost places with zeros."
+    ],
+    "desc": "Return the bitwise AND of every integer from left to right, inclusive.",
+    "code": "def rangeBitwiseAnd(self, left, right):\n    shift = 0\n    while left != right:\n        left >>= 1\n        right >>= 1\n        shift += 1\n    return left << shift",
+    "time": "O(log n)",
+    "space": "O(1)",
+    "check": "for a in range(0, 40):\n    x = a\n    for b in range(a, 70):\n        x &= b\n        assert s.rangeBitwiseAnd(a, b) == x"
+  },
+  {
+    "lc": 329,
+    "name": "Longest Increasing Path in a Matrix",
+    "topic": "Dynamic programming",
+    "level": "Hard",
+    "title": "The climber's map",
+    "story": "A map is a grid of heights. You can start on any square and walk from square to square, but every step must take you higher.",
+    "rules": [
+      "You move up, down, left or right, never diagonally.",
+      "Each step must go to a strictly higher square.",
+      "You can't walk off the map."
+    ],
+    "ask": "How many squares are on the longest climb, counting the first one?",
+    "tiles": "9 9 4 | 6 6 8 | 2 1 1",
+    "tail": "Longest: 4 squares",
+    "why": "Start at the 1 in the middle of the bottom row, go left to 2, then up to 6 and up to 9.",
+    "hint": "Can a climb ever come back to a square it has already visited? What does that let you remember?",
+    "key": "The longest climb from a square never changes, so work it out once and remember it.",
+    "steps": [
+      "From a square, look at every neighbour that is higher.",
+      "The longest climb from here is 1 plus the best of those neighbours.",
+      "Save each square's answer, so no square is worked out twice, and take the largest."
+    ],
+    "desc": "Return the length of the longest strictly increasing path in a matrix, moving in the four straight directions.",
+    "code": "from functools import lru_cache\n\ndef longestIncreasingPath(self, matrix):\n    rows, cols = len(matrix), len(matrix[0])\n    @lru_cache(None)\n    def climb(r, c):\n        best = 1\n        for y, x in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):\n            if 0 <= y < rows and 0 <= x < cols and matrix[y][x] > matrix[r][c]:\n                best = max(best, 1 + climb(y, x))\n        return best\n    return max(climb(r, c) for r in range(rows) for c in range(cols))",
+    "time": "O(rows · cols)",
+    "space": "O(rows · cols)",
+    "check": "def slow(m, r, c): return 1 + max([0] + [slow(m, y, x) for y, x in ((r+1,c),(r-1,c),(r,c+1),(r,c-1)) if 0 <= y < len(m) and 0 <= x < len(m[0]) and m[y][x] > m[r][c]])\nfor _ in range(200):\n    w = random.randint(1, 4); m = [[random.randint(0, 9) for _ in range(w)] for _ in range(random.randint(1, 4))]\n    assert s.longestIncreasingPath(m) == max(slow(m, r, c) for r in range(len(m)) for c in range(w))\nassert s.longestIncreasingPath([[9,9,4],[6,6,8],[2,1,1]]) == 4"
+  }
+]

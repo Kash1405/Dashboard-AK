@@ -1246,6 +1246,11 @@ input[type="range"] { width: 100%; accent-color: var(--red); height: 4px; margin
 .logic-riddle h2 { font: 700 clamp(28px, 3.2vw, 40px)/1.08 'Play', sans-serif; margin-bottom: 16px; text-wrap: balance; }
 .logic-riddle p { font-size: 18px; line-height: 1.55; color: #d3d4d7; }
 .logic-riddle p.logic-ask { color: white; font-weight: 700; margin-top: 12px; }
+.logic-riddle ul { list-style: disc; padding-left: 20px; margin: 12px 0 0; font-size: 16px; line-height: 1.5; color: #d3d4d7; }
+.logic-riddle li + li { margin-top: 4px; }
+.logic-riddle p.logic-why { color: var(--muted); font-size: 15px; margin-top: 12px; }
+.logic-count { font-variant-numeric: tabular-nums; color: var(--muted); }
+.logic-late { display: grid; justify-items: start; gap: 4px; margin-top: 12px; }
 .logic-tiles { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 24px; }
 .logic-tiles i { font-style: normal; min-width: 44px; min-height: 44px; padding: 0 11px; display: grid; place-items: center; background: #e9e6df; color: #16171a; font-weight: 700; font-size: 18px; border-radius: 3px; }
 .logic-tiles i.gap { min-width: 10px; padding: 0; background: none; }
