@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LOGIC = ROOT / "src/lib/logic"
 DAILY = LOGIC / "daily"
-AHEAD = 7  # days to keep stocked, not counting today
+AHEAD = 8  # days to keep stocked, not counting today
 PER_DAY = 5
 REQUIRED = ["name", "topic", "level", "title", "story", "ask", "tiles", "tail", "why", "hint", "key", "desc", "code", "time", "space", "check"]
 
