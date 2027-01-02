@@ -1,0 +1,147 @@
+[
+  {
+    "lc": 463,
+    "name": "Island Perimeter",
+    "topic": "Graphs",
+    "level": "Easy",
+    "title": "Fencing the island",
+    "story": "A map is a grid of square plots. Each plot is land (1) or water (0), and all the land joins up into one island. You want to fence the island all the way round.",
+    "rules": [
+      "Each side of a plot needs one length of fence.",
+      "Fence goes wherever land meets water or the edge of the map.",
+      "No fence goes between two land plots."
+    ],
+    "ask": "How many lengths of fence do you need?",
+    "tiles": "0 1 0 | 1 1 1 | 0 1 0",
+    "tail": "Fence needed: 12",
+    "why": "The island is a plus shape. Each of its four arms has three open sides, and the middle plot has none.",
+    "hint": "How much fence would one plot need alone? What changes when two plots touch?",
+    "key": "Every land plot brings 4 sides, and every pair of touching plots hides 2 of them.",
+    "steps": [
+      "Add 4 for each land plot.",
+      "Take away 2 if the plot above is land, and 2 if the plot on the left is land.",
+      "Looking only up and left counts each touching pair once."
+    ],
+    "desc": "Given a grid holding one island of 1s, return the length of the island's perimeter.",
+    "code": "def islandPerimeter(self, grid):\n    fence = 0\n    for r, row in enumerate(grid):\n        for c, land in enumerate(row):\n            if land:\n                fence += 4\n                if r and grid[r - 1][c]:\n                    fence -= 2\n                if c and row[c - 1]:\n                    fence -= 2\n    return fence",
+    "time": "O(rows · cols)",
+    "space": "O(1)",
+    "check": "for _ in range(300):\n    w = random.randint(1, 4); g = [[random.randint(0, 1) for _ in range(w)] for _ in range(random.randint(1, 4))]\n    land = {(r, c) for r in range(len(g)) for c in range(w) if g[r][c]}\n    assert s.islandPerimeter(g) == sum((r+a, c+b) not in land for r, c in land for a, b in ((0,1),(1,0),(0,-1),(-1,0)))\nassert s.islandPerimeter([[0,1,0],[1,1,1],[0,1,0]]) == 12"
+  },
+  {
+    "lc": 350,
+    "name": "Intersection of Two Arrays II",
+    "topic": "Hash maps",
+    "level": "Easy",
+    "title": "Swapping stickers",
+    "story": "You and a friend each have a pile of numbered stickers, and some numbers repeat. You lay the piles side by side and pair up equal stickers, one of yours with one of theirs.",
+    "rules": [
+      "Each sticker can be in only one pair.",
+      "If you have two 7s and they have three, that makes two pairs of 7s.",
+      "The order of the answer doesn't matter."
+    ],
+    "ask": "Which numbers get paired up, counting repeats?",
+    "tiles": "1 2 2 1 | 2 2 3",
+    "tail": "Your pile, then theirs: 2, 2",
+    "why": "You both have two 2s, which makes two pairs. 1 and 3 each appear in only one pile.",
+    "hint": "Go through one pile first. What should you remember about it?",
+    "key": "Count one pile, then use up those counts as you go through the other.",
+    "steps": [
+      "Count how many of each number are in the smaller pile.",
+      "Go through the other pile. If that number still has a count, write it down.",
+      "Take one off the count each time, so no sticker is paired twice."
+    ],
+    "desc": "Return the values that two arrays share, each one as many times as it appears in both.",
+    "code": "from collections import Counter\n\ndef intersect(self, nums1, nums2):\n    if len(nums1) > len(nums2):\n        nums1, nums2 = nums2, nums1\n    left, pairs = Counter(nums1), []\n    for n in nums2:\n        if left[n] > 0:\n            pairs.append(n)\n            left[n] -= 1\n    return pairs",
+    "time": "O(n + m)",
+    "space": "O(the smaller pile)",
+    "check": "for _ in range(300):\n    a, b = ([random.randint(0, 5) for _ in range(random.randint(1, 8))] for _ in \"ab\")\n    assert sorted(s.intersect(a[:], b[:])) == sorted((Counter(a) & Counter(b)).elements())"
+  },
+  {
+    "lc": 784,
+    "name": "Letter Case Permutation",
+    "topic": "Backtracking",
+    "level": "Medium",
+    "title": "The shouting password",
+    "story": "You remember every character of your password, but not which letters were capitals. You decide to write down every version it could be.",
+    "rules": [
+      "Each letter can be small or capital.",
+      "Digits never change.",
+      "The order of the characters stays the same."
+    ],
+    "ask": "Which passwords are possible?",
+    "tiles": "a 1 b",
+    "tail": "a1b, a1B, A1b, A1B",
+    "why": "There are two letters with two choices each, so 2 × 2 = 4 versions.",
+    "hint": "How many choices do you have at a digit? And at a letter?",
+    "key": "Go character by character. A digit carries on in one way, and a letter splits into two.",
+    "steps": [
+      "Start with one empty version.",
+      "For a digit, add it to every version so far.",
+      "For a letter, make two copies of every version: one with the small letter and one with the capital."
+    ],
+    "desc": "Return every string you can make by changing the case of the letters in a string of letters and digits.",
+    "code": "def letterCasePermutation(self, s):\n    versions = [\"\"]\n    for c in s:\n        options = [c.lower(), c.upper()] if c.isalpha() else [c]\n        versions = [v + o for v in versions for o in options]\n    return versions",
+    "time": "O(n · 2^letters)",
+    "space": "O(n · 2^letters)",
+    "check": "assert sorted(s.letterCasePermutation(\"a1b\")) == sorted([\"a1b\",\"a1B\",\"A1b\",\"A1B\"])\nassert s.letterCasePermutation(\"12\") == [\"12\"]\nfor w in (\"Ab9c\", \"zZz\", \"3z4\"):\n    r = s.letterCasePermutation(w); assert len(set(r)) == len(r) == 2 ** sum(c.isalpha() for c in w) and all(x.lower() == w.lower() for x in r)"
+  },
+  {
+    "lc": 378,
+    "name": "Kth Smallest Element in a Sorted Matrix",
+    "topic": "Heaps",
+    "level": "Medium",
+    "title": "The sorted stadium",
+    "story": "Ticket prices in a stadium rise from left to right along every row, and from front to back in every column. You want the kth cheapest ticket, and there are far too many seats to sort.",
+    "rules": [
+      "Prices never fall as you move right or back.",
+      "Equal prices count separately.",
+      "k starts at 1, so k = 1 is the cheapest ticket."
+    ],
+    "ask": "What does the kth cheapest ticket cost?",
+    "tiles": "1 5 9 | 10 11 13 | 12 13 15",
+    "tail": "With k = 8: 13",
+    "why": "In order, the prices are 1, 5, 9, 10, 11, 12, 13, 13, 15. The eighth is 13.",
+    "hint": "The cheapest ticket left in any row is its leftmost unsold one. So how many seats are worth comparing?",
+    "key": "Keep only the next ticket of each row in a heap, and take the cheapest k times.",
+    "steps": [
+      "Put the first ticket of each row in the heap. The first k rows are enough.",
+      "Take the cheapest, and replace it with the next ticket from the same row.",
+      "The kth ticket you take is the answer."
+    ],
+    "desc": "Every row and column of an n by n matrix is sorted. Return the kth smallest value, counting repeats.",
+    "code": "import heapq\n\ndef kthSmallest(self, matrix, k):\n    heap = [(row[0], r, 0) for r, row in enumerate(matrix[:k])]\n    heapq.heapify(heap)\n    for _ in range(k - 1):\n        _, r, c = heap[0]\n        if c + 1 < len(matrix):\n            heapq.heapreplace(heap, (matrix[r][c + 1], r, c + 1))\n        else:\n            heapq.heappop(heap)\n    return heap[0][0]",
+    "time": "O(k log n)",
+    "space": "O(n)",
+    "check": "for _ in range(200):\n    n = random.randint(1, 4); m = [[random.randint(0, 9) for _ in range(n)] for _ in range(n)]\n    m = [sorted(r) for r in m]; m = [list(r) for r in zip(*[sorted(c) for c in zip(*m)])]\n    for k in range(1, n*n+1): assert s.kthSmallest(m, k) == sorted(sum(m, []))[k-1]"
+  },
+  {
+    "lc": 406,
+    "name": "Queue Reconstruction by Height",
+    "topic": "Greedy",
+    "level": "Medium",
+    "title": "The scrambled queue",
+    "story": "A queue broke up in the rain. Each person remembers their own height, and how many people in front of them were at least as tall as they are.",
+    "rules": [
+      "Each tile is height:count.",
+      "The count only includes people of the same height or taller.",
+      "Exactly one order fits everybody's memory."
+    ],
+    "ask": "What order was the queue in?",
+    "tiles": "7:0 4:4 7:1 5:0 6:1 5:2",
+    "tail": "Answer: 5:0, 7:0, 5:2, 6:1, 4:4, 7:1",
+    "why": "Check the person 4:4. The four people in front of them are 5, 7, 5 and 6, all at least 4 tall.",
+    "hint": "A short person standing in front never changes a tall person's count. So who can you place first?",
+    "key": "Place the tallest first. Anyone shorter who squeezes in later can't upset their counts.",
+    "steps": [
+      "Sort from tallest to shortest, with the smaller count first among equal heights.",
+      "Put each person at the position given by their count.",
+      "Everyone placed so far is at least as tall, so that count is exactly right."
+    ],
+    "desc": "Each person is [h, k], where k is how many people in front have height h or more. Rebuild the queue.",
+    "code": "def reconstructQueue(self, people):\n    queue = []\n    for height, count in sorted(people, key=lambda p: (-p[0], p[1])):\n        queue.insert(count, [height, count])\n    return queue",
+    "time": "O(n²)",
+    "space": "O(n)",
+    "check": "assert s.reconstructQueue([[7,0],[4,4],[7,1],[5,0],[6,1],[5,2]]) == [[5,0],[7,0],[5,2],[6,1],[4,4],[7,1]]\nfor _ in range(300):\n    hs = [random.randint(1, 6) for _ in range(random.randint(1, 7))]; q = [[h, sum(x >= h for x in hs[:i])] for i, h in enumerate(hs)]\n    a = q[:]; random.shuffle(a); assert s.reconstructQueue(a) == q"
+  }
+]

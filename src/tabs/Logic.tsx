@@ -1,11 +1,12 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Icon, Panel } from "../components/ui";
 import { CARDS, TOPICS, leetcodeUrl, pythonOf, type LogicCard, type Topic } from "../lib/logic";
+import { DAILY, challengeDay, dailyProgress, dailySet } from "../lib/logicDaily";
 import { RESET_ALL, answerRow, carryOverTotals, deal, resetRow, statsOf, useLogicDeck, useLogicLog, worth, type Deck, type Result } from "../lib/logicGame";
-import { dateKey, useNow } from "../lib/utils";
+import { dateKey, parseDateKey, useNow } from "../lib/utils";
 
 const levels: Deck["level"][] = ["All", "Easy", "Medium", "Hard"];
-const byNumber = new Map(CARDS.map((card) => [card.lc, card]));
+const byNumber = new Map([...CARDS, ...DAILY.flatMap((set) => set.cards)].map((card) => [card.lc, card]));
 const PYTHON = /(#.*$)|("[^"\n]*")|\b(class|def|return|for|in|if|elif|else|while|not|and|or|is|from|import|as|lambda|nonlocal|break|continue|None|True|False|self)\b|\b(\d+)\b/gm;
 
 function Python({ code }: { code: string }) {
@@ -85,11 +86,13 @@ function FlashCard({ card, showTopic, hinted, onHint, onResult }: CardProps) {
         <div className="logic-riddle">
           <h2>{card.title}</h2>
           <p>{card.story}</p>
+          {card.rules && <ul>{card.rules.map((rule) => <li key={rule}>{rule}</li>)}</ul>}
           <p className="logic-ask">{card.ask}</p>
           <div className="logic-tiles">
             {card.tiles.split(" ").map((tile, i) => (tile === "|" ? <i key={i} className="gap"/> : <i key={i}>{tile}</i>))}
             <span>{card.tail}</span>
           </div>
+          {card.why && <p className="logic-why">{card.why}</p>}
         </div>
         {plain && <p className="logic-plain"><b>In plain words</b>{card.desc}</p>}
         {hinted && <p className="logic-hint">{card.hint}</p>}
@@ -134,29 +137,58 @@ function FlashCard({ card, showTopic, hinted, onHint, onResult }: CardProps) {
 
 export default function Logic() {
   const [log, setLog] = useLogicLog();
-  const today = dateKey(useNow(60000));
+  const now = useNow(60000);
+  const today = dateKey(now);
+  const day = challengeDay(now);
+  const todaySet = dailySet(day);
+  const daily = useMemo(() => dailyProgress(log, day), [log, day]);
+  const doneToday = todaySet?.cards.filter((c) => daily.done.includes(c.lc)).length ?? 0;
+  // Past daily cards join the normal decks. Today's stay out, so Random can't spoil them.
+  const pool = useMemo(() => [...CARDS, ...DAILY.filter((set) => set.date < day).flatMap((set) => set.cards)], [day]);
   const stats = useMemo(() => statsOf(log, (lc) => byNumber.get(lc)?.topic), [log, today]); // today: the streak can lapse at midnight
   const [stored, setDeck] = useLogicDeck();
-  const [first] = useState(() => deal(CARDS, [], "All", stats.solved));
+  const dealDaily = (date: string, again = false): Deck => {
+    const order = (dailySet(date)?.cards ?? []).map((c) => c.lc).filter((lc) => again || !daily.done.includes(lc));
+    return { picked: [], level: "All", order, at: 0, results: [], hinted: false, daily: date, dealt: day };
+  };
+  const [first] = useState(() => (todaySet && doneToday < todaySet.cards.length ? dealDaily(day) : deal(pool, [], "All", stats.solved)));
   const deck = stored ?? first;
   const card = byNumber.get(deck.order[deck.at]);
   const tries = deck.results.filter((r) => r !== "skipped").length;
   const got = deck.results.filter((r) => r === "got").length;
 
   useEffect(() => carryOverTotals(CARDS), []);
+  // On the first visit of each day, today's set replaces whatever deck was left open.
+  useEffect(() => {
+    if (deck.dealt !== day && (deck.daily || (todaySet && doneToday < todaySet.cards.length))) setDeck(dealDaily(day));
+  }, [deck.daily, deck.dealt, day]);
 
-  const redeal = (picked: Topic[], level: Deck["level"]) => setDeck(deal(CARDS, picked, level, stats.solved));
+  const redeal = (picked: Topic[], level: Deck["level"]) => setDeck({ ...deal(pool, picked, level, stats.solved), dealt: day });
   const toggle = (topic: Topic) => redeal(deck.picked.includes(topic) ? deck.picked.filter((t) => t !== topic) : [...deck.picked, topic], deck.level);
   const reset = (what: Topic | typeof RESET_ALL) => {
     const all = what === RESET_ALL;
     if (!window.confirm(all ? "Reset your Logic points, streak and mastery to zero on all your devices?" : `Reset your ${what} mastery on all your devices? Your points and streak stay.`)) return;
     setLog((rows) => [...rows, resetRow(what)]);
-    if (all) setDeck(deal(CARDS, deck.picked, deck.level, []));
+    if (all) setDeck({ ...deal(pool, deck.picked, deck.level, []), dealt: day });
   };
   const answer = (result: Result) => {
     if (!card) return;
     if (result !== "skipped") setLog((rows) => [...rows, answerRow(card, result, deck.hinted)]);
     setDeck({ ...deck, order: result === "missed" ? [...deck.order, card.lc] : deck.order, results: [...deck.results, result], at: deck.at + 1, hinted: false });
+  };
+
+  const dailyPanel = (date: string) => {
+    const set = dailySet(date);
+    if (!set) return <Panel className="logic-done"><h2>No set for today</h2><p>{DAILY.some((s) => s.date > date) ? "The next one opens at 5 AM." : "The evening top-up hasn't added one yet."}</p><button className="primary-button" onClick={() => redeal([], "All")}>Play random</button></Panel>;
+    const left = set.cards.filter((c) => !daily.done.includes(c.lc)).length;
+    if (left) return <Panel className="logic-done"><h2>{left} still to do</h2><p>Skipped cards don't count until you score them.</p><button className="primary-button" onClick={() => setDeck(dealDaily(date))}>Finish the set</button></Panel>;
+    return (
+      <Panel className="logic-done">
+        <h2>{date === day ? "Today's five are done" : "All caught up on this set"}</h2>
+        <p>{date === day ? `Daily streak: ${daily.streak}. The next set opens at 5 AM.` : "Late sets don't add to the daily streak."}</p>
+        <div className="logic-actions"><button className="secondary-button" onClick={() => setDeck(dealDaily(date, true))}>Go through them again</button><button className="primary-button" onClick={() => redeal([], "All")}>Play random</button></div>
+      </Panel>
+    );
   };
 
   return (
@@ -172,13 +204,14 @@ export default function Logic() {
 
       <div className="logic-filters">
         <div className="logic-topics" role="group" aria-label="Topics">
-          <button className={deck.picked.length ? "" : "active"} aria-pressed={!deck.picked.length} onClick={() => redeal([], deck.level)}><Icon name="shuffle" size={16}/>Random</button>
+          <button className={deck.daily ? "active" : ""} aria-pressed={Boolean(deck.daily)} onClick={() => setDeck(dealDaily(day))}><Icon name="calendar" size={16}/>Daily Challenge{todaySet && <b className="logic-count">{doneToday}/{todaySet.cards.length}</b>}</button>
+          <button className={deck.picked.length || deck.daily ? "" : "active"} aria-pressed={!deck.picked.length && !deck.daily} onClick={() => redeal([], deck.level)}><Icon name="shuffle" size={16}/>Random</button>
           {TOPICS.map((topic) => (
             <button key={topic} className={deck.picked.includes(topic) ? "active" : ""} aria-pressed={deck.picked.includes(topic)} onClick={() => toggle(topic)}>{topic}</button>
           ))}
         </div>
         <div className="logic-levels" role="group" aria-label="Difficulty">
-          {levels.map((level) => <button key={level} className={deck.level === level ? "active" : ""} aria-pressed={deck.level === level} onClick={() => redeal(deck.picked, level)}>{level}</button>)}
+          {levels.map((level) => <button key={level} className={!deck.daily && deck.level === level ? "active" : ""} aria-pressed={!deck.daily && deck.level === level} onClick={() => redeal(deck.picked, level)}>{level}</button>)}
         </div>
       </div>
 
@@ -186,6 +219,8 @@ export default function Logic() {
         <div className="logic-stage">
           {card ? (
             <FlashCard key={`${deck.at}-${card.lc}`} card={card} showTopic={deck.picked.length > 0} hinted={deck.hinted} onHint={() => setDeck({ ...deck, hinted: true })} onResult={answer}/>
+          ) : deck.daily ? (
+            dailyPanel(deck.daily)
           ) : deck.order.length ? (
             <Panel className="logic-done"><h2>Deck cleared</h2><p>You found the idea on {got} of {tries} tries.</p><button className="primary-button" onClick={() => redeal(deck.picked, deck.level)}>Deal the next deck</button></Panel>
           ) : (
@@ -193,6 +228,23 @@ export default function Logic() {
           )}
         </div>
         <aside className="logic-side">
+          <Panel>
+            <h2>Daily Challenge</h2>
+            {todaySet ? (
+              <>
+                <div className="logic-pips">{todaySet.cards.map((c) => <i key={c.lc} className={daily.done.includes(c.lc) ? "got" : ""}/>)}</div>
+                <p>{doneToday} of {todaySet.cards.length} done today. Daily streak: {daily.streak}.</p>
+              </>
+            ) : <p>{DAILY.some((set) => set.date > day) ? "The next set opens at 5 AM." : "No set for today."}</p>}
+            {daily.unfinished.length > 0 && (
+              <div className="logic-late">
+                <p>Unfinished from the last week</p>
+                {daily.unfinished.map((set) => (
+                  <button key={set.date} className="text-button" onClick={() => setDeck(dealDaily(set.date))}>{parseDateKey(set.date).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}: {set.left} left</button>
+                ))}
+              </div>
+            )}
+          </Panel>
           <Panel>
             <h2>This deck</h2>
             <div className="logic-pips">{deck.order.map((_, i) => <i key={i} className={deck.results[i] ?? (i === deck.at ? "now" : "")}/>)}</div>
@@ -202,7 +254,7 @@ export default function Logic() {
           <Panel>
             <h2>Topic mastery</h2>
             {TOPICS.map((topic) => {
-              const all = CARDS.filter((c) => c.topic === topic);
+              const all = pool.filter((c) => c.topic === topic);
               const solved = all.filter((c) => stats.solved.includes(c.lc)).length;
               return (
                 <div className="logic-mastery" key={topic}>

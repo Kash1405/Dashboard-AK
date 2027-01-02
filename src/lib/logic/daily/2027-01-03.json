@@ -1,0 +1,145 @@
+[
+  {
+    "lc": 448,
+    "name": "Find All Numbers Disappeared in an Array",
+    "topic": "Arrays",
+    "level": "Easy",
+    "title": "The missing coat tickets",
+    "story": "A cloakroom has hooks numbered 1 to n, and exactly n guests each handed in one ticket. Some guests were given copies of the same ticket, so some hook numbers never turned up.",
+    "rules": [
+      "Every ticket shows a number from 1 to n.",
+      "The same number can turn up more than once.",
+      "Apart from the answer, you may only write on the tickets themselves."
+    ],
+    "ask": "Which hook numbers never turned up?",
+    "tiles": "4 3 2 7 8 2 3 1",
+    "tail": "Never turned up: 5 and 6",
+    "why": "Eight tickets, so the hooks run from 1 to 8. Only 5 and 6 are on no ticket.",
+    "hint": "Each number also points at a place in the row. Could you leave a mark there?",
+    "key": "Use the list as its own checklist: the number v puts a mark on place v.",
+    "steps": [
+      "For each number v, go to place v and make the value there negative.",
+      "Ignore minus signs when you read a number.",
+      "Any place still positive at the end was never pointed at, so its number is missing."
+    ],
+    "desc": "Given n integers that are all between 1 and n, return every number in that range that doesn't appear. Aim for no extra space beyond the answer.",
+    "code": "def findDisappearedNumbers(self, nums):\n    for n in nums:\n        i = abs(n) - 1\n        nums[i] = -abs(nums[i])\n    return [i + 1 for i, n in enumerate(nums) if n > 0]",
+    "time": "O(n)",
+    "space": "O(1) beyond the output",
+    "check": "for _ in range(300):\n    n = random.randint(1, 9); a = [random.randint(1, n) for _ in range(n)]\n    assert s.findDisappearedNumbers(a[:]) == [x for x in range(1, n + 1) if x not in a]\nassert s.findDisappearedNumbers([4,3,2,7,8,2,3,1]) == [5,6]"
+  },
+  {
+    "lc": 680,
+    "name": "Valid Palindrome II",
+    "topic": "Two pointers",
+    "level": "Easy",
+    "title": "One letter too many",
+    "story": "A sign painter was asked for a word that reads the same forwards and backwards. They may have slipped in one extra letter by mistake. You can paint over one letter at most.",
+    "rules": [
+      "You may remove one letter, or none.",
+      "The other letters stay in the same order."
+    ],
+    "ask": "Can the sign be made to read the same in both directions?",
+    "tiles": "r a d k a r",
+    "tail": "Yes, remove the k",
+    "why": "Without the k it says “radar”, which reads the same both ways.",
+    "hint": "Compare the two ends and move inward. What are your choices at the first mismatch?",
+    "key": "At the first mismatch, one of those two letters must go. Try each once.",
+    "steps": [
+      "Compare the outermost letters and move inward while they match.",
+      "At a mismatch, skip either the left letter or the right letter.",
+      "If the stretch that remains reads the same both ways in either case, the answer is yes."
+    ],
+    "desc": "Given a string, decide whether it can become a palindrome by deleting at most one character.",
+    "code": "def validPalindrome(self, s):\n    def same(i, j):\n        while i < j:\n            if s[i] != s[j]:\n                return i, j\n            i, j = i + 1, j - 1\n        return None\n    clash = same(0, len(s) - 1)\n    if not clash:\n        return True\n    i, j = clash\n    return not same(i + 1, j) or not same(i, j - 1)",
+    "time": "O(n)",
+    "space": "O(1)",
+    "check": "for _ in range(500):\n    w = \"\".join(random.choice(\"abc\") for _ in range(random.randint(1, 8)))\n    want = any(x == x[::-1] for x in [w] + [w[:i] + w[i+1:] for i in range(len(w))])\n    assert s.validPalindrome(w) == want, w\nassert s.validPalindrome(\"radkar\")"
+  },
+  {
+    "lc": 1456,
+    "name": "Maximum Number of Vowels in a Substring of Given Length",
+    "topic": "Sliding window",
+    "level": "Medium",
+    "title": "The singer's best breath",
+    "story": "A singer can hold exactly k letters of a lyric in one breath. Vowels are the letters that ring out, so they want the breath with the most vowels in it.",
+    "rules": [
+      "One breath covers k letters in a row, with none skipped.",
+      "The vowels are a, e, i, o and u."
+    ],
+    "ask": "What is the largest number of vowels one breath can hold?",
+    "tiles": "a b c i i i d e f",
+    "tail": "k = 3, so the most is 3",
+    "why": "The three letters “iii” sit side by side, and all three are vowels.",
+    "hint": "When the breath moves along by one letter, how many letters really change?",
+    "key": "Slide a window of k letters. Only the letter coming in and the letter going out matter.",
+    "steps": [
+      "Count the vowels in the first k letters.",
+      "Move one letter along: add one if the new letter is a vowel, take one off if the dropped letter was.",
+      "Keep the highest count you see."
+    ],
+    "desc": "Given a string and a number k, return the most vowels found in any substring of length k.",
+    "code": "def maxVowels(self, s, k):\n    count = best = sum(c in \"aeiou\" for c in s[:k])\n    for i in range(k, len(s)):\n        count += (s[i] in \"aeiou\") - (s[i - k] in \"aeiou\")\n        best = max(best, count)\n    return best",
+    "time": "O(n)",
+    "space": "O(1)",
+    "check": "for _ in range(300):\n    w = \"\".join(random.choice(\"abcei\") for _ in range(random.randint(1, 10))); k = random.randint(1, len(w))\n    assert s.maxVowels(w, k) == max(sum(c in \"aeiou\" for c in w[i:i+k]) for i in range(len(w)-k+1))\nassert s.maxVowels(\"abciiidef\", 3) == 3"
+  },
+  {
+    "lc": 946,
+    "name": "Validate Stack Sequences",
+    "topic": "Stacks",
+    "level": "Medium",
+    "title": "The waiter's story",
+    "story": "Clean plates arrive one at a time, and each goes on top of a single pile. Now and then a waiter takes the top plate. You have two lists: the order the plates arrived and the order the waiter says they were taken.",
+    "rules": [
+      "Every plate has a different number.",
+      "Only the top plate can ever be taken.",
+      "Plates can be taken at any moment, even between arrivals."
+    ],
+    "ask": "Could the waiter's order really have happened?",
+    "tiles": "1 2 3 4 5 | 4 5 3 2 1",
+    "tail": "Arrived, then taken: yes",
+    "why": "Plates 1 to 4 arrive and 4 is taken. Then 5 arrives and is taken, followed by 3, 2 and 1.",
+    "hint": "Act it out. When the top plate is the next one on the waiter's list, is there any reason to wait?",
+    "key": "Replay it with a real pile, taking a plate the moment it matches the waiter's list.",
+    "steps": [
+      "Put each arriving plate on the pile.",
+      "While the top plate is the next one on the waiter's list, take it off.",
+      "If the pile is empty at the end, the order was possible."
+    ],
+    "desc": "Given two lists of the same distinct values, decide whether the second could be the pop order of a stack that was pushed in the order of the first.",
+    "code": "def validateStackSequences(self, pushed, popped):\n    pile, i = [], 0\n    for plate in pushed:\n        pile.append(plate)\n        while pile and pile[-1] == popped[i]:\n            pile.pop()\n            i += 1\n    return not pile",
+    "time": "O(n)",
+    "space": "O(n)",
+    "check": "def orders(left, pile):\n    if not left and not pile: return {()}\n    out = set()\n    if left: out |= orders(left[1:], pile + left[:1])\n    if pile: out |= {(pile[-1],) + o for o in orders(left, pile[:-1])}\n    return out\nfor n in range(1, 6):\n    a = list(range(1, n + 1)); ok = orders(a, [])\n    for p in permutations(a): assert s.validateStackSequences(a, list(p)) == (p in ok)"
+  },
+  {
+    "lc": 129,
+    "name": "Sum Root to Leaf Numbers",
+    "topic": "Trees",
+    "level": "Medium",
+    "title": "Codes along the branches",
+    "story": "A tree has one digit carved at every fork. Climb from the trunk to a tip and read the digits in order, and you get a number. Going 4, 9, 5 gives 495.",
+    "rules": [
+      "Each fork leads to at most two others.",
+      "A tip is a place with nothing above it.",
+      "Every route from the trunk to a tip gives one number."
+    ],
+    "ask": "What do all the numbers add up to?",
+    "tiles": "4 | 9 0 | 5 1",
+    "tail": "Total: 495 + 491 + 40 = 1026",
+    "why": "4 is the trunk and leads to 9 and 0. The 9 leads to two tips, 5 and 1. The 0 is a tip itself.",
+    "hint": "If you have 49 so far and step onto a 5, how do you get 495?",
+    "key": "Carry the number as you climb: the new number is ten times the old one plus the digit.",
+    "steps": [
+      "Start at the trunk with 0.",
+      "At each fork, multiply by ten and add its digit.",
+      "At a tip, hand the number back. Everywhere else, add up what the branches return."
+    ],
+    "desc": "Each node of a binary tree holds a digit, and each root-to-leaf path spells a number. Return the sum of all those numbers.",
+    "code": "def sumNumbers(self, root):\n    def climb(node, number):\n        if not node:\n            return 0\n        number = number * 10 + node.val\n        if not node.left and not node.right:\n            return number\n        return climb(node.left, number) + climb(node.right, number)\n    return climb(root, 0)",
+    "time": "O(n)",
+    "space": "O(h), the height of the tree",
+    "check": "assert s.sumNumbers(tree([4,9,0,5,1])) == 1026\nassert s.sumNumbers(tree([1,2,3])) == 25\nassert s.sumNumbers(tree([0])) == 0\nassert s.sumNumbers(tree([1,None,2])) == 12"
+  }
+]

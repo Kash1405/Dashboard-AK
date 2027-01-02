@@ -9,9 +9,11 @@ export type LogicCard = {
   level: Level;
   title: string;
   story: string;
+  rules?: string[]; // daily cards spell out their rules
   ask: string;
   tiles: string; // the example, one tile per space-separated piece
   tail: string; // text after the tiles
+  why?: string; // daily cards explain the example
   hint: string;
   key: string; // the idea in one line
   steps: string[];
